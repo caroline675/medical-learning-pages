@@ -1,0 +1,700 @@
+---
+layout: null
+title: 医学資料ライブラリ
+---
+<!doctype html>
+<html lang="ja" data-theme="dads" data-color-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医学資料ライブラリ | Medical Learning</title>
+<meta name="description" content="救急・内科・画像診断などの医学学習資料の一覧">
+<style>
+/* ==========================================================================
+   Unified Design Tokens (DADS / Academic CUD / Material Presets)
+   - Zero pure #000000 body text (uses high-contrast charcoal/ink instead)
+   - All text/background token pairs verified >= 4.5:1 (WCAG AA)
+   - UI boundaries >= 3:1 (WCAG 1.4.11) + forced-colors fallbacks
+   - Logical sizing & clamp() fluid scale (max <= 2.5x min for 200% zoom)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Font stacks: thick uniform sans-serif preferred for legibility */
+  --font-sans: "BIZ UDPGothic", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, -apple-system, sans-serif;
+  --font-rounded: "M PLUS Rounded 1c", "Rounded M+ 1c", "BIZ UDPGothic", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Fluid typography (max <= 2.5 * min to preserve 200% browser zoom) */
+  --text-display: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --text-h1: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  --text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --text-h3: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-sm: 0.9375rem;
+  --text-xs: 0.875rem;
+
+  /* Unitless line heights */
+  --leading-tight: 1.25;
+  --leading-slide: 1.3;
+  --leading-body: 1.6;
+
+  /* Spacing scale (8px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Geometry */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+
+  /* Default Preset: デジタル庁デザインシステム (DADS)
+     Source: @digital-go-jp/design-tokens 2.1.0（MIT, © デジタル庁）. Every value below is a DADS token. */
+  --bg-page: #FFFFFF;           /* neutral-white */
+  --bg-surface: #F2F2F2;        /* neutral-solid-gray-50 */
+  --bg-surface-alt: #E8F1FE;    /* key-50 (primitive-blue-50); key-900 text 9.75:1 */
+  --text-primary: #1A1A1A;      /* neutral-solid-gray-900, 17.40:1 */
+  --text-muted: #666666;        /* neutral-solid-gray-600, 5.74:1 (5.13:1 on gray-50) */
+  --accent-primary: #0017C1;    /* key-900 (primitive-blue-900), 11.10:1 */
+  --accent-primary-hover: #00118F; /* key-1000 */
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #AC3E00;  /* primitive-orange-900, 6.10:1 (5.40:1 on orange-50). semantic warning-orange-2 (#C74700) is 4.29:1 on orange-50, so one step darker */
+  --accent-tertiary: #8B008B;   /* primitive-magenta-900, 8.50:1 */
+  --highlight-bg: #FFEEE2;      /* primitive-orange-50 */
+  --highlight-badge-warm: #FFC199; /* primitive-orange-200, with gray-900 text 11.06:1 */
+  --highlight-badge-cool: #C5D7FB; /* primitive-blue-200, with gray-900 text 12.01:1 */
+  --border-ui: #767676;         /* neutral-solid-gray-536, 4.54:1 */
+  --border-subtle: #CCCCCC;     /* neutral-solid-gray-200, decorative only */
+  --border-slide: #767676;      /* neutral-solid-gray-536 */
+  --focus-ring: #000000;        /* DADS focus: black outline … */
+  --focus-halo: #FFD43D;        /* … with primitive-yellow-300 shadow */
+
+  /* Japanese measure: 1 full-width glyph ~ 2ch, so cap prose with em */
+  --measure-ja: 40em;
+  --measure-ja-slide: 28em;
+}
+
+/* Preset: Academic CUD
+   Source: カラーユニバーサルデザイン推奨配色セット ver.4（画面用RGB）
+   制作：カラーユニバーサルデザイン推奨配色セット制作委員会（CUDO / 東京大学 伊藤啓 ほか）
+   - Color-coding tokens use set colors exactly. Text neutrals are NOT part of the set
+     (the set has no text gray that reaches 4.5:1), so ink/muted follow 記事⑤ (#212529) and DADS-style gray.
+   - Two tints are derived (marked "derived"): pure set colors failed 4.5:1 for accent text on them. */
+[data-theme="academic"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;           /* CUD 白 */
+  --bg-surface: #F4F4F5;        /* derived: CUD 明るいグレー #C8C8CB を白で80%薄めた色 */
+  --bg-surface-alt: #DFF2FF;    /* derived: CUD 明るい空色 #BFE4FF を白で50%薄めた色（#005AFF 文字 4.68:1） */
+  --text-primary: #212529;      /* non-CUD ink, 15.43:1 (純黒を避ける: 記事⑤) */
+  --text-muted: #4B5563;        /* non-CUD, 7.56:1 */
+  --accent-primary: #005AFF;    /* CUD 青, 5.38:1 */
+  --accent-primary-hover: #804000; /* CUD 茶（ホバー時は色相も変えて色以外の手がかりと併用） */
+  --accent-on-primary: #FFFFFF; /* 5.38:1 on #005AFF */
+  --accent-secondary: #804000;  /* CUD 茶, 7.92:1（注意・警告の文字と枠） */
+  --accent-tertiary: #990099;   /* CUD 紫, 7.46:1 */
+  --highlight-bg: #FFCA80;      /* CUD ベージュ（#212529 10.29:1 / #804000 5.29:1） */
+  --highlight-badge-warm: #F6AA00; /* CUD オレンジ, with #212529 text 7.84:1 */
+  --highlight-badge-cool: #4DC4FF; /* CUD 空色, with #212529 text 7.83:1 */
+  --border-ui: #84919E;         /* CUD グレー, 3.22:1 (UI >= 3:1) */
+  --border-subtle: #C8C8CB;     /* CUD 明るいグレー, decorative */
+  --border-slide: #84919E;      /* CUD グレー, 3.22:1 */
+  --focus-ring: #005AFF;        /* CUD 青 */
+}
+
+/* Preset: Material Design 3（ティール）
+   Source: @material/material-color-utilities 0.4.0（Material Theme Builder と同じ配色エンジン）,
+   seed #006A6A, SchemeTonalSpot（Theme Builder 既定）, contrast 0.（ベースライン紫 #6750A4 から変更）
+   Role mapping: surfaceContainerLowest→bg-page, surfaceContainerLow→bg-surface, primaryContainer→bg-surface-alt,
+   onSurface→text-primary, onSurfaceVariant→text-muted, tertiary→accent-secondary, secondary→accent-tertiary,
+   tertiaryContainer→highlight-bg, outline→border-ui, outlineVariant→border-subtle. */
+[data-theme="material"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;           /* surfaceContainerLowest */
+  --bg-surface: #EFF5F4;        /* surfaceContainerLow */
+  --bg-surface-alt: #9CF1F0;    /* primaryContainer（primary 文字 4.97:1） */
+  --text-primary: #161D1D;      /* onSurface, 17.11:1 */
+  --text-muted: #3F4948;        /* onSurfaceVariant, 9.30:1 */
+  --accent-primary: #006A6A;    /* primary, 6.42:1 */
+  --accent-primary-hover: #004F4F; /* onPrimaryContainer */
+  --accent-on-primary: #FFFFFF; /* onPrimary, 6.42:1 */
+  --accent-secondary: #4B607C;  /* tertiary（青灰）, 6.44:1 */
+  --accent-tertiary: #4A6363;   /* secondary, 6.45:1 */
+  --highlight-bg: #D3E4FF;      /* tertiaryContainer（onSurface 13.29:1 / tertiary 5.00:1） */
+  --highlight-badge-warm: #D3E4FF; /* tertiaryContainer（この配色では青系） */
+  --highlight-badge-cool: #CCE8E7; /* secondaryContainer */
+  --border-ui: #6F7979;         /* outline, 4.48:1 */
+  --border-subtle: #BEC9C8;     /* outlineVariant, decorative */
+  --border-slide: #6F7979;      /* outline */
+  --focus-ring: #006A6A;        /* primary */
+}
+
+/* Preset: Material Design 3（Google ブルー）
+   Source: @material/material-color-utilities 0.4.0, seed #0B57D0（Google ブルー）, SchemeTonalSpot, contrast 0.
+   Role mapping is the same as the teal preset. */
+[data-theme="material-blue"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F4F3FA;
+  --bg-surface-alt: #DAE2FF;
+  --text-primary: #1A1B21;
+  --text-muted: #45464F;
+  --accent-primary: #495D92;
+  --accent-primary-hover: #304578;
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #735471;
+  --accent-tertiary: #585E71;
+  --highlight-bg: #FED7F9;
+  --highlight-badge-warm: #FED7F9;
+  --highlight-badge-cool: #DCE2F9;
+  --border-ui: #757780;
+  --border-subtle: #C5C6D0;
+  --border-slide: #757780;
+  --focus-ring: #495D92;
+}
+
+/* Preset: Material Design 3（ブルー・ニュートラル）
+   Source: @material/material-color-utilities 0.4.0, seed #0B57D0（Google ブルー）, SchemeNeutral, contrast 0.
+   Role mapping is the same as the teal preset. */
+[data-theme="material-neutral"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F6F3F4;
+  --bg-surface-alt: #DFE2F2;
+  --text-primary: #1B1B1D;
+  --text-muted: #474648;
+  --accent-primary: #5A5E6C;
+  --accent-primary-hover: #434654;
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #585E71;
+  --accent-tertiary: #5C5E67;
+  --highlight-bg: #DCE2F9;
+  --highlight-badge-warm: #DCE2F9;
+  --highlight-badge-cool: #E1E2EC;
+  --border-ui: #787678;
+  --border-subtle: #C8C6C7;
+  --border-slide: #787678;
+  --focus-ring: #5A5E6C;
+}
+
+
+/* Dark mode support (explicit toggle or OS preference when opted in) */
+[data-color-mode="dark"] {
+  color-scheme: dark;
+  --bg-page: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-surface-alt: #172554;
+  --text-primary: #F8FAFC;      /* 17.06:1 on #0F172A */
+  --text-muted: #CBD5E1;
+  --accent-primary: #4B9DFF;    /* 6.26:1 on #1A1A1C */
+  --accent-primary-hover: #7DD3FC;
+  --accent-on-primary: #0F172A;
+  --accent-secondary: #FFC469;  /* 11.05:1 on #1A1A1C */
+  --accent-tertiary: #F472B6;
+  --highlight-bg: #1E293B;
+  --border-ui: #94A3B8;
+  --border-subtle: #334155;
+  --border-slide: #94A3B8;      /* 6.96:1 on #0F172A */
+  --focus-ring: #FFC469;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-mode="auto"] {
+    color-scheme: dark;
+    --bg-page: #0F172A;
+    --bg-surface: #1E293B;
+    --bg-surface-alt: #172554;
+    --text-primary: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --accent-primary: #4B9DFF;
+    --accent-primary-hover: #7DD3FC;
+    --accent-on-primary: #0F172A;
+    --accent-secondary: #FFC469;
+    --accent-tertiary: #F472B6;
+    --highlight-bg: #1E293B;
+    --border-ui: #94A3B8;
+    --border-subtle: #334155;
+    --border-slide: #94A3B8;
+    --focus-ring: #FFC469;
+  }
+}
+
+/* DADS dark: DADS publishes no dark scheme. Values are DADS primitives; the role mapping is this kit's own. */
+[data-theme="dads"][data-color-mode="dark"],
+:root:not([data-theme])[data-color-mode="dark"] {
+  --bg-page: #1A1A1A; --bg-surface: #333333; --bg-surface-alt: #000071;   /* gray-900 / gray-800 / blue-1100 */
+  --text-primary: #FFFFFF; --text-muted: #CCCCCC;                          /* white 17.40:1 / gray-200 10.84:1 */
+  --accent-primary: #9DB7F9; --accent-primary-hover: #C5D7FB; --accent-on-primary: #1A1A1A; /* blue-300 8.76:1 */
+  --accent-secondary: #FFA66D; --accent-tertiary: #FF8EFF;                 /* orange-300 9.06:1 / magenta-300 8.76:1 */
+  --highlight-bg: #333333; --highlight-badge-warm: #FFA66D; --highlight-badge-cool: #9DB7F9;
+  --border-ui: #949494; --border-subtle: #4D4D4D; --border-slide: #949494; /* gray-420 5.74:1 / gray-700 */
+  --focus-ring: #FFD43D; --focus-halo: transparent;                        /* yellow-300 12.21:1 */
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="dads"][data-color-mode="auto"],
+  :root:not([data-theme])[data-color-mode="auto"] {
+    --bg-page: #1A1A1A; --bg-surface: #333333; --bg-surface-alt: #000071;
+    --text-primary: #FFFFFF; --text-muted: #CCCCCC;
+    --accent-primary: #9DB7F9; --accent-primary-hover: #C5D7FB; --accent-on-primary: #1A1A1A;
+    --accent-secondary: #FFA66D; --accent-tertiary: #FF8EFF;
+    --highlight-bg: #333333; --highlight-badge-warm: #FFA66D; --highlight-badge-cool: #9DB7F9;
+    --border-ui: #949494; --border-subtle: #4D4D4D; --border-slide: #949494;
+    --focus-ring: #FFD43D; --focus-halo: transparent;
+  }
+}
+
+/* Theme-specific dark values (more specific than the shared dark block) */
+[data-theme="academic"][data-color-mode="dark"] {
+  --accent-primary: #4DC4FF;    /* CUD 空色, 9.06:1 on #0F172A */
+  --accent-primary-hover: #F6AA00;
+  --accent-on-primary: #0F172A; /* 9.06:1 on #4DC4FF */
+  --accent-secondary: #F6AA00;  /* CUD オレンジ, 9.07:1 */
+  --accent-tertiary: #C9ACE6;   /* CUD 明るい紫, 8.95:1 */
+  --highlight-badge-warm: #F6AA00;
+  --highlight-badge-cool: #4DC4FF;
+  --border-ui: #84919E;         /* CUD グレー, 5.55:1 */
+  --border-slide: #84919E;
+  --focus-ring: #4DC4FF;
+}
+[data-theme="material"][data-color-mode="dark"] {
+  --bg-page: #0E1514; --bg-surface: #1A2121; --bg-surface-alt: #004F4F;
+  --text-primary: #DDE4E3; --text-muted: #BEC9C8;
+  --accent-primary: #80D5D4; --accent-primary-hover: #9CF1F0; --accent-on-primary: #003737;
+  --accent-secondary: #B3C8E8; --accent-tertiary: #B0CCCB;
+  --highlight-bg: #334863; --highlight-badge-warm: #334863; --highlight-badge-cool: #324B4B;
+  --border-ui: #889392; --border-subtle: #3F4948; --border-slide: #889392; --focus-ring: #80D5D4;
+}
+[data-theme="material-blue"][data-color-mode="dark"] {
+  --bg-page: #121318;
+  --bg-surface: #1E1F25;
+  --bg-surface-alt: #304578;
+  --text-primary: #E2E2E9;
+  --text-muted: #C5C6D0;
+  --accent-primary: #B2C5FF;
+  --accent-primary-hover: #DAE2FF;
+  --accent-on-primary: #172E60;
+  --accent-secondary: #E1BBDD;
+  --accent-tertiary: #C0C6DD;
+  --highlight-bg: #5A3D59;
+  --highlight-badge-warm: #5A3D59;
+  --highlight-badge-cool: #404659;
+  --border-ui: #8F909A;
+  --border-subtle: #45464F;
+  --border-slide: #8F909A;
+  --focus-ring: #B2C5FF;
+}
+[data-theme="material-neutral"][data-color-mode="dark"] {
+  --bg-page: #131315;
+  --bg-surface: #201F21;
+  --bg-surface-alt: #434654;
+  --text-primary: #E5E2E3;
+  --text-muted: #C8C6C7;
+  --accent-primary: #C3C6D6;
+  --accent-primary-hover: #DFE2F2;
+  --accent-on-primary: #2C303D;
+  --accent-secondary: #C0C6DD;
+  --accent-tertiary: #C5C6D0;
+  --highlight-bg: #404659;
+  --highlight-badge-warm: #404659;
+  --highlight-badge-cool: #45464F;
+  --border-ui: #929092;
+  --border-subtle: #474648;
+  --border-slide: #929092;
+  --focus-ring: #C3C6D6;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="academic"][data-color-mode="auto"] {
+    --accent-primary: #4DC4FF; --accent-primary-hover: #F6AA00; --accent-on-primary: #0F172A;
+    --accent-secondary: #F6AA00; --accent-tertiary: #C9ACE6;
+    --highlight-badge-warm: #F6AA00; --highlight-badge-cool: #4DC4FF;
+    --border-ui: #84919E; --border-slide: #84919E; --focus-ring: #4DC4FF;
+  }
+  [data-theme="material"][data-color-mode="auto"] {
+    --bg-page: #0E1514; --bg-surface: #1A2121; --bg-surface-alt: #004F4F;
+    --text-primary: #DDE4E3; --text-muted: #BEC9C8;
+    --accent-primary: #80D5D4; --accent-primary-hover: #9CF1F0; --accent-on-primary: #003737;
+    --accent-secondary: #B3C8E8; --accent-tertiary: #B0CCCB;
+    --highlight-bg: #334863; --highlight-badge-warm: #334863; --highlight-badge-cool: #324B4B;
+    --border-ui: #889392; --border-subtle: #3F4948; --border-slide: #889392; --focus-ring: #80D5D4;
+  }
+  [data-theme="material-blue"][data-color-mode="auto"] {
+    --bg-page: #121318;
+    --bg-surface: #1E1F25;
+    --bg-surface-alt: #304578;
+    --text-primary: #E2E2E9;
+    --text-muted: #C5C6D0;
+    --accent-primary: #B2C5FF;
+    --accent-primary-hover: #DAE2FF;
+    --accent-on-primary: #172E60;
+    --accent-secondary: #E1BBDD;
+    --accent-tertiary: #C0C6DD;
+    --highlight-bg: #5A3D59;
+    --highlight-badge-warm: #5A3D59;
+    --highlight-badge-cool: #404659;
+    --border-ui: #8F909A;
+    --border-subtle: #45464F;
+    --border-slide: #8F909A;
+    --focus-ring: #B2C5FF;
+  }
+  [data-theme="material-neutral"][data-color-mode="auto"] {
+    --bg-page: #131315;
+    --bg-surface: #201F21;
+    --bg-surface-alt: #434654;
+    --text-primary: #E5E2E3;
+    --text-muted: #C8C6C7;
+    --accent-primary: #C3C6D6;
+    --accent-primary-hover: #DFE2F2;
+    --accent-on-primary: #2C303D;
+    --accent-secondary: #C0C6DD;
+    --accent-tertiary: #C5C6D0;
+    --highlight-bg: #404659;
+    --highlight-badge-warm: #404659;
+    --highlight-badge-cool: #45464F;
+    --border-ui: #929092;
+    --border-subtle: #474648;
+    --border-slide: #929092;
+    --focus-ring: #C3C6D6;
+  }
+}
+
+/* CUD 推奨配色セット ver.4（画面用）全20色 — charts and color-coding in any preset.
+   制作：カラーユニバーサルデザイン推奨配色セット制作委員会 */
+:root {
+  --cud-red: #FF4B00; --cud-yellow: #FFF100; --cud-green: #03AF7A; --cud-blue: #005AFF;
+  --cud-sky: #4DC4FF; --cud-pink: #FF8082; --cud-orange: #F6AA00; --cud-purple: #990099; --cud-brown: #804000;
+  --cud-light-pink: #FFCABF; --cud-cream: #FFFF80; --cud-light-yellow-green: #D8F255; --cud-light-sky: #BFE4FF;
+  --cud-beige: #FFCA80; --cud-light-green: #77D9A8; --cud-light-purple: #C9ACE6;
+  --cud-white: #FFFFFF; --cud-light-gray: #C8C8CB; --cud-gray: #84919E; --cud-black: #000000;
+}
+
+/* Forced Colors Mode (Windows High Contrast) fallbacks */
+@media (forced-colors: active) {
+  :root {
+    --bg-page: Canvas;
+    --bg-surface: Canvas;
+    --bg-surface-alt: Canvas;
+    --text-primary: CanvasText;
+    --text-muted: GrayText;
+    --accent-primary: LinkText;
+    --accent-secondary: Highlight;
+    --border-ui: CanvasText;
+    --border-subtle: CanvasText;
+    --border-slide: CanvasText;
+    --focus-ring: Highlight;
+  }
+}
+
+/* Typography wrapping utilities (scoped, never on *) */
+.balance-heading {
+  text-wrap: balance;
+}
+
+.pretty-copy {
+  text-wrap: pretty;
+}
+
+/* Japanese: keep headings from breaking mid-phrase (Chromium; ignored elsewhere) */
+:where(h1, h2, h3, h4, th, figcaption):lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* Accessible focus indicator */
+:where(a:any-link, button, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Visually hidden utility (accessible to screen readers) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--text-primary,#1a1a1a);background:var(--bg-page,#fff);font-size:1rem;line-height:1.65}
+a{color:var(--accent-primary,#0017c1);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button,input,select{min-block-size:2.75rem;border:1px solid var(--border-ui,#767676);border-radius:.375rem;background:var(--bg-page,#fff);padding:.5rem .75rem}
+button{cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid var(--focus-ring,#000);outline-offset:3px;box-shadow:0 0 0 3px var(--focus-halo,#ffd43d)}
+.wrap{max-width:70rem;margin:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+header{border-block-end:1px solid var(--border-ui,#767676);padding-block:1rem}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.015em;color:var(--text-primary);text-decoration:none}
+main{padding-block:clamp(1.5rem,5vw,3rem) 3rem}
+h1{font-size:clamp(1.8rem,5vw,2.65rem);line-height:1.25;margin:0 0 .6rem;word-break:auto-phrase;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.4}
+p{max-width:40em;text-wrap:pretty}
+.intro{color:var(--text-secondary,#666);margin:0 0 1.8rem}
+.search-panel{border:1px solid var(--border-ui,#767676);padding:clamp(1rem,3vw,1.5rem);border-radius:.5rem;background:var(--bg-surface,#f5f5f5);display:grid;gap:.8rem}
+label{font-weight:700;display:block}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:end}
+input[type=search]{width:100%}
+.hint{font-size:.875rem;color:var(--text-secondary,#666);margin:.25rem 0 0}
+.count{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap;margin:1.75rem 0 .75rem}
+.count h2,.count p{margin:0}
+#docs{list-style:none;padding:0;margin:0;border-block-start:1px solid var(--border-ui,#767676)}
+.doc{border-block-end:1px solid var(--border-ui,#767676);padding:1.2rem 0;display:grid;gap:.3rem}
+.doc a.title{font-size:1.13rem;line-height:1.5;font-weight:700;justify-self:start}
+.meta{font-size:.875rem;color:var(--text-secondary,#666);display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;overflow-wrap:anywhere}
+.tag{border:1px solid var(--border-ui,#767676);border-radius:.25rem;padding:.08rem .45rem}
+.filename{font-size:.8rem;color:var(--text-secondary,#666);overflow-wrap:anywhere;margin:0}
+[hidden]{display:none!important}
+#empty{padding-block:1rem}
+footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5rem;font-size:.875rem;color:var(--text-secondary,#666)}
+.skip{position:absolute;inset-inline-start:1rem;inset-block-start:-10rem;padding:.65rem;background:var(--bg-page,#fff)}
+.skip:focus{inset-block-start:1rem;z-index:10}
+@media(max-width:36rem){.controls{grid-template-columns:1fr}.controls button{justify-self:start}}
+@media print{header button,.search-panel,.skip,.ds-dialog{display:none!important}body{background:white;color:black}.doc{break-inside:avoid}a{color:black}}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight}.doc,.search-panel{border-color:CanvasText}}
+</style>
+
+<script>
+  /* 表示設定の早期適用（描画前に実行し、ちらつきを防ぐ） */
+  (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('dwk-display') || '{}');
+      if (['dads', 'academic', 'material', 'material-blue', 'material-neutral'].includes(s.theme)) document.documentElement.dataset.theme = s.theme;
+      if (['auto', 'light', 'dark'].includes(s.mode)) document.documentElement.dataset.colorMode = s.mode;
+    } catch (e) { /* 保存領域が使えない環境では初期値のまま */ }
+  })();
+</script>
+
+
+
+<style>
+/* ===== 表示設定ダイアログ（display-settings） ===== */
+.ds-open {
+  font: inherit; font-size: var(--text-xs, 0.875rem); font-weight: 700;
+  color: var(--text-primary, #1A1A1A); background: var(--bg-page, #FFFFFF);
+  border: 2px solid var(--border-ui, #767676); border-radius: var(--radius-sm, 0.375rem);
+  padding: 0.375rem 0.875rem; min-block-size: 2.5rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.ds-open svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.ds-dialog {
+  inline-size: min(100% - 2rem, 30rem); max-block-size: calc(100dvh - 2rem);
+  padding: 0; border: 2px solid var(--border-ui, #767676); border-radius: var(--radius-lg, 1rem);
+  background: var(--bg-page, #FFFFFF); color: var(--text-primary, #1A1A1A);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25);
+}
+.ds-dialog::backdrop { background: rgb(15 23 42 / 0.55); }
+.ds-form { display: flex; flex-direction: column; }
+.ds-head, .ds-foot { display: flex; align-items: safe center; gap: 1rem; padding: 1.25rem 1.5rem; }
+.ds-head { justify-content: space-between; border-block-end: 2px solid var(--border-subtle, #CBD5E1); }
+.ds-foot { justify-content: flex-end; border-block-start: 2px solid var(--border-subtle, #CBD5E1); }
+.ds-title { margin: 0; padding: 0; border: 0; font-size: var(--text-h3, 1.25rem); font-weight: 800; line-height: var(--leading-tight, 1.25); word-break: auto-phrase; }
+.ds-body { padding: 1.25rem 1.5rem; display: grid; gap: 1.5rem; overflow-y: auto; }
+.ds-group { margin: 0; padding: 0; border: 0; display: grid; gap: 0.625rem; }
+.ds-group legend { padding: 0; margin-block-end: 0.625rem; font-weight: 700; font-size: var(--text-sm, 0.9375rem); }
+.ds-option {
+  display: flex; align-items: center; gap: 0.875rem; min-block-size: 3rem;
+  padding: 0.75rem 1rem; cursor: pointer; font-weight: 700;
+  background: var(--bg-surface, #F2F2F2);
+  border: 2px solid var(--border-subtle, #CBD5E1); border-radius: var(--radius-md, 0.625rem);
+}
+.ds-option input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex: none; accent-color: var(--accent-primary, #0017C1); }
+.ds-option:has(input:checked) { border-color: var(--accent-primary, #0017C1); background: var(--bg-surface-alt, #E8F1FE); }
+.ds-option:has(input:focus-visible) { outline: 4px solid var(--focus-ring, #000000); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-halo, transparent); }
+.ds-btn {
+  font: inherit; font-weight: 700; cursor: pointer; min-block-size: 2.75rem; min-inline-size: 5rem;
+  padding: 0.5rem 1.25rem; border-radius: var(--radius-sm, 0.375rem);
+}
+.ds-btn-secondary { color: var(--text-primary, #1A1A1A); background: var(--bg-page, #FFFFFF); border: 2px solid var(--border-ui, #767676); }
+.ds-btn-primary { color: var(--accent-on-primary, #FFFFFF); background: var(--accent-primary, #0017C1); border: 2px solid var(--accent-primary, #0017C1); }
+.ds-btn-primary:hover { background: var(--accent-primary-hover, #00118F); }
+.ds-open:focus-visible, .ds-btn:focus-visible { outline: 4px solid var(--focus-ring, #000000); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-halo, transparent); }
+@media print {
+  .ds-open, .ds-dialog { display: none !important; }
+}
+@media (forced-colors: active) {
+  .ds-option { border-color: CanvasText; }
+  .ds-option:has(input:checked) { border-color: Highlight; border-width: 3px; }
+  .ds-btn-primary { border-color: ButtonText; }
+}
+</style>
+
+
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header><div class="wrap brand-row"><a class="brand" href="{{ '/' | relative_url }}">Medical Learning</a><button type="button" class="ds-open" aria-haspopup="dialog" aria-controls="ds-dialog">表示設定</button></div></header>
+<main class="wrap" id="main">
+<h1>医学資料ライブラリ</h1>
+<p class="intro">救急医学・内科・画像診断の学習資料を探す。資料は保存時の内容を保持し、追加されたファイルは公開サイトの再ビルド時に自動で一覧へ反映されます。</p>
+<search aria-label="資料検索" class="search-panel">
+<div class="controls"><div><label for="q">キーワード</label><input id="q" type="search" placeholder="例：せん妄、腰痛、AAST" aria-describedby="hint" autocomplete="off"><p id="hint" class="hint">タイトル・分類・ファイル名から検索します。複数の語は空白で区切れます。</p></div><button type="button" id="clear">クリア</button></div>
+<div><label for="format">形式</label><select id="format"><option value="">すべて</option><option value="HTML">HTML</option><option value="Markdown">Markdown</option></select></div>
+</search>
+<noscript><p>JavaScriptが無効なため検索は利用できませんが、すべての資料リンクは閲覧できます。</p></noscript>
+<div class="count"><h2>保存資料</h2><p id="count" role="status" aria-live="polite"></p></div>
+<ul id="docs">
+{% assign static_docs = site.static_files | sort: 'path' | reverse %}
+{% for f in static_docs %}
+{% assign prefix = f.path | slice: 0, 9 %}
+{% assign ext = f.extname | downcase %}
+{% if prefix == '/chatgpt/' %}
+{% if ext == '.html' or ext == '.md' or ext == '.markdown' %}
+{% assign label = f.basename | replace: '_', ' ' | replace: '-', ' ' %}
+{% assign tags = '' %}
+{% assign known = 'false' %}
+{% case f.name %}
+{% when '2026-12-07-consciousness-delirium-6b162098-partial.html' %}
+{% assign label = '救急外来における意識障害の包括的精査と低活動型せん妄' %}
+{% assign tags = '救急医学・神経・老年医学 AIUEOTIPS NCSE MRI 髄液 4AT FOUR score' %}
+{% assign known = 'true' %}
+{% when '2026-12-06_low_back_pain_lss_ldh_pad.html' %}
+{% assign label = '腰痛の体位依存性と脊柱管狭窄症・椎間板ヘルニア・閉塞性動脈硬化症の鑑別' %}
+{% assign tags = '整形外科・血管 LSS LDH PAD 間欠性跛行' %}
+{% assign known = 'true' %}
+{% when 'AAST_grade_conversation.html' %}
+{% assign label = '腹部外傷 AAST Grade｜会話記録' %}
+{% assign tags = '外傷・画像診断 肝損傷 脾損傷 AAST' %}
+{% assign known = 'true' %}
+{% when 'anginal_pain_nitroglycerin_20261206.html' %}
+{% assign label = '典型的な狭心痛と救急外来でのニトログリセリン投与・国内製剤投与速度換算' %}
+{% assign tags = '循環器・救急 胸痛 狭心症 NTG MINOCA CMD' %}
+{% assign known = 'true' %}
+{% endcase %}
+<li class="doc" data-format="{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-keywords="{{ tags | escape }}">
+<a class="title" href="{{ f.path | relative_url | escape }}">{{ label | escape }}</a>
+<div class="meta"><span class="tag">{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
+<p class="filename">{{ f.path | remove_first: '/chatgpt/' | escape }}</p>
+</li>
+{% endif %}
+{% endif %}
+{% endfor %}
+{% assign page_docs = site.pages | sort: 'path' | reverse %}
+{% for p in page_docs %}
+{% assign prefix = p.path | slice: 0, 8 %}
+{% assign suffix = p.path | split: '.' | last | downcase %}
+{% if prefix == 'chatgpt/' %}
+{% if suffix == 'html' or suffix == 'md' or suffix == 'markdown' %}
+{% assign fallback = p.path | split: '/' | last %}
+{% assign label = p.title | default: fallback %}
+{% assign tags = p.tags | join: ' ' %}
+<li class="doc" data-format="{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}" data-known="{% if p.title %}true{% else %}false{% endif %}" data-keywords="{{ tags | escape }}">
+<a class="title" href="{{ p.url | relative_url | escape }}">{{ label | escape }}</a>
+<div class="meta"><span class="tag">{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
+<p class="filename">{{ p.path | remove_first: 'chatgpt/' | escape }}</p>
+</li>
+{% endif %}
+{% endif %}
+{% endfor %}
+</ul>
+<p id="empty" hidden>該当する資料はありません。別のキーワードで検索してください。</p>
+</main>
+<footer><div class="wrap"><p>医学学習用の資料です。診療に利用する際は原著・最新の診療ガイドラインを確認してください。</p><p><a href="https://github.com/caroline675/medical-learning-pages">GitHubリポジトリ</a> · <a href="https://github.com/caroline675/medical-learning-pages/tree/main/chatgpt">保存ファイル</a></p><p>配色：デジタル庁デザインシステム等。CUD推奨配色セット制作委員会。</p></div></footer>
+<dialog id="ds-dialog" class="ds-dialog" closedby="any" aria-labelledby="ds-title">
+  <form method="dialog" class="ds-form">
+    <div class="ds-head">
+      <h2 id="ds-title" class="ds-title">表示設定</h2>
+      <button type="submit" class="ds-btn ds-btn-secondary" value="close">閉じる</button>
+    </div>
+    <div class="ds-body">
+      <fieldset class="ds-group">
+        <legend>デザインシステム配色</legend>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="dads">デジタル庁（DADS）標準</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="academic">CUD 推奨配色（学術・色覚配慮）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material">Material Design 3（ティール）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material-blue">Material Design 3（Google ブルー）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material-neutral">Material Design 3（ブルー・ニュートラル）</label>
+      </fieldset>
+      <fieldset class="ds-group">
+        <legend>外観モード（ライト / ダーク）</legend>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="auto"><span data-ds-auto-label>システム連動</span></label>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="light">ライト固定</label>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="dark">ダーク固定</label>
+      </fieldset>
+    </div>
+    <div class="ds-foot">
+      <button type="submit" class="ds-btn ds-btn-primary" value="done">完了</button>
+    </div>
+  </form>
+</dialog>
+
+
+
+<script>
+  /* 表示設定ダイアログ: 選んだ時点で反映・保存する（avs-clinical-guide.html と同じ動作）。
+     「閉じる」「完了」、Esc、背景クリックで閉じる。別タブでの変更にも追従する。 */
+  (() => {
+    const KEY = 'dwk-display';
+    const root = document.documentElement;
+    const dialog = document.getElementById('ds-dialog');
+    const opener = document.querySelector('.ds-open');
+    if (!dialog || !opener) return;
+    const form = dialog.querySelector('form');
+    const autoLabel = dialog.querySelector('[data-ds-auto-label]');
+    const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+
+    const load = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return {
+          theme: ['dads', 'academic', 'material', 'material-blue', 'material-neutral'].includes(s.theme) ? s.theme : (root.dataset.theme || 'dads'),
+          mode: ['auto', 'light', 'dark'].includes(s.mode) ? s.mode : (root.dataset.colorMode || 'auto'),
+        };
+      } catch (e) {
+        return { theme: root.dataset.theme || 'dads', mode: root.dataset.colorMode || 'auto' };
+      }
+    };
+    const apply = (s) => {
+      root.dataset.theme = s.theme;
+      root.dataset.colorMode = s.mode;
+      form.elements['ds-theme'].value = s.theme;
+      form.elements['ds-mode'].value = s.mode;
+    };
+    const updateAutoLabel = () => {
+      autoLabel.textContent = `システム連動（現在：${darkQuery.matches ? 'ダーク' : 'ライト'}）`;
+    };
+
+    apply(load());
+    updateAutoLabel();
+    darkQuery.addEventListener('change', updateAutoLabel);
+
+    form.addEventListener('change', () => {
+      const s = { theme: form.elements['ds-theme'].value, mode: form.elements['ds-mode'].value };
+      apply(s);
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 保存できない環境では今回の表示のみ */ }
+    });
+    addEventListener('storage', (e) => { if (e.key === KEY) apply(load()); });
+
+    opener.addEventListener('click', () => dialog.showModal());
+    /* closedby="any" 非対応ブラウザ向けの背景クリックで閉じる処理 */
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => opener.focus());
+  })();
+</script>
+
+<script>
+(() => {
+ const q=document.getElementById('q'),format=document.getElementById('format'),list=document.getElementById('docs'),count=document.getElementById('count'),empty=document.getElementById('empty');
+ const norm=s=>s.normalize('NFKC').toLocaleLowerCase('ja');
+ const entries=[...list.querySelectorAll('.doc')],seen=new Set();
+ const items=entries.filter(item=>{const href=item.querySelector('a').href;if(seen.has(href)){item.remove();return false}seen.add(href);return true});
+ function filter(){const words=norm(q.value.trim()).split(/\s+/).filter(Boolean);let n=0;for(const item of items){const hay=norm(item.textContent+' '+item.dataset.keywords);const show=(!format.value||item.dataset.format===format.value)&&words.every(w=>hay.includes(w));item.hidden=!show;if(show)n++}count.textContent=n+'件 / 全'+items.length+'件';empty.hidden=n!==0}
+ q.addEventListener('input',filter);format.addEventListener('change',filter);document.getElementById('clear').addEventListener('click',()=>{q.value='';format.value='';filter();q.focus()});filter();
+ // New documents may have English filenames: read their titles from the same published site.
+ // No external API or token is required. A failed title read leaves the working filename link.
+ const unknown=items.filter(item=>item.dataset.known!=='true');
+ const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+ function clean(s){return s.replace(/<[^>]*>/g,'').replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{try{return k[0]==='#'?String.fromCodePoint(k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1))):entities[k.toLowerCase()]??m}catch(e){return m}}).replace(/\s+/g,' ').trim()}
+ async function enrich(){for(const item of unknown){try{const a=item.querySelector('a.title'),url=new URL(a.href);if(url.origin!==location.origin)continue;const response=await fetch(url,{credentials:'same-origin'});if(!response.ok)continue;const body=await response.text();let t=body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||body.match(/^#\s+(.+)$/m)?.[1];if(t){t=clean(t);if(t&&t.length<400){a.textContent=t;filter()}}}catch(e){/* filename remains searchable */}}}
+ enrich();
+})();
+</script>
+</body>
+</html>
