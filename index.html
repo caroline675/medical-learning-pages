@@ -533,9 +533,10 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 <header><div class="wrap brand-row"><a class="brand" href="{{ '/' | relative_url }}">Medical Learning</a><button type="button" class="ds-open" aria-haspopup="dialog" aria-controls="ds-dialog">表示設定</button></div></header>
 <main class="wrap" id="main">
 <h1>医学資料ライブラリ</h1>
-<p class="intro">救急医学・内科・画像診断の学習資料を探す。資料は保存時の内容を保持し、追加されたファイルは公開サイトの再ビルド時に自動で一覧へ反映されます。</p>
+<p class="intro">救急医学・内科・画像診断の学習資料を探す。リポジトリ全体から医学資料を探す。chatgpt、gemini、その他のフォルダやルートに追加された資料は、公開サイトの再ビルド時に自動で一覧へ反映されます。</p>
 <search aria-label="資料検索" class="search-panel">
-<div class="controls"><div><label for="q">キーワード</label><input id="q" type="search" placeholder="例：せん妄、腰痛、AAST" aria-describedby="hint" autocomplete="off"><p id="hint" class="hint">タイトル・分類・ファイル名から検索します。複数の語は空白で区切れます。</p></div><button type="button" id="clear">クリア</button></div>
+<div class="controls"><div><label for="q">キーワード</label><input id="q" type="search" placeholder="例：せん妄、腰痛、AAST" aria-describedby="hint" autocomplete="off"><p id="hint" class="hint">タイトル・分類・フォルダ名・ファイル名から検索します。複数の語は空白で区切れます。</p></div><button type="button" id="clear">クリア</button></div>
+<div><label for="folder">フォルダ</label><select id="folder"><option value="">すべて</option></select></div>
 <div><label for="format">形式</label><select id="format"><option value="">すべて</option><option value="HTML">HTML</option><option value="Markdown">Markdown</option></select></div>
 </search>
 <noscript><p>JavaScriptが無効なため検索は利用できませんが、すべての資料リンクは閲覧できます。</p></noscript>
@@ -543,9 +544,13 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 <ul id="docs">
 {% assign static_docs = site.static_files | sort: 'path' | reverse %}
 {% for f in static_docs %}
-{% assign prefix = f.path | slice: 0, 9 %}
+{% assign fullpath = f.path | prepend: '/' | replace: '//', '/' %}
 {% assign ext = f.extname | downcase %}
-{% if prefix == '/chatgpt/' %}
+{% assign name_lower = f.name | downcase %}
+{% unless fullpath == '/index.html' or fullpath == '/404.html' or fullpath contains '/_' or fullpath contains '/.' or name_lower == 'readme.md' %}
+{% assign pathparts = fullpath | remove_first: '/' | split: '/' %}
+{% assign folder = 'ルート' %}
+{% if pathparts.size > 1 %}{% assign folder = pathparts | first %}{% endif %}
 {% if ext == '.html' or ext == '.md' or ext == '.markdown' %}
 {% assign label = f.basename | replace: '_', ' ' | replace: '-', ' ' %}
 {% assign tags = '' %}
@@ -567,36 +572,51 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 {% assign label = '典型的な狭心痛と救急外来でのニトログリセリン投与・国内製剤投与速度換算' %}
 {% assign tags = '循環器・救急 胸痛 狭心症 NTG MINOCA CMD' %}
 {% assign known = 'true' %}
+{% when '26-12-08_gemini_altered_mental_status_guide.md' %}
+{% assign label = '救急外来における急性意識障害の包括的精査ガイド（完全版）' %}
+{% assign tags = '救急医学・神経・老年医学 AIUEOTIPS AMS NCSE' %}
+{% assign known = 'true' %}
 {% endcase %}
-<li class="doc" data-format="{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-keywords="{{ tags | escape }}">
+<li class="doc" data-format="{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
 <a class="title" href="{{ f.path | relative_url | escape }}">{{ label | escape }}</a>
-<div class="meta"><span class="tag">{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
-<p class="filename">{{ f.path | remove_first: '/chatgpt/' | escape }}</p>
+<div class="meta"><span class="tag">{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}</span><span class="tag">{{ folder | escape }}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
+<p class="filename">{{ fullpath | remove_first: '/' | escape }}</p>
 </li>
 {% endif %}
-{% endif %}
+{% endunless %}
 {% endfor %}
 {% assign page_docs = site.pages | sort: 'path' | reverse %}
 {% for p in page_docs %}
-{% assign prefix = p.path | slice: 0, 8 %}
+{% assign fullpath = p.path | prepend: '/' | replace: '//', '/' %}
 {% assign suffix = p.path | split: '.' | last | downcase %}
-{% if prefix == 'chatgpt/' %}
+{% assign name_lower = p.path | split: '/' | last | downcase %}
+{% unless fullpath == '/index.html' or fullpath == '/index.md' or fullpath == '/404.html' or fullpath contains '/_' or fullpath contains '/.' or name_lower == 'readme.md' %}
+{% assign pathparts = fullpath | remove_first: '/' | split: '/' %}
+{% assign folder = 'ルート' %}
+{% if pathparts.size > 1 %}{% assign folder = pathparts | first %}{% endif %}
 {% if suffix == 'html' or suffix == 'md' or suffix == 'markdown' %}
 {% assign fallback = p.path | split: '/' | last %}
 {% assign label = p.title | default: fallback %}
 {% assign tags = p.tags | join: ' ' %}
-<li class="doc" data-format="{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}" data-known="{% if p.title %}true{% else %}false{% endif %}" data-keywords="{{ tags | escape }}">
+{% assign known = 'false' %}
+{% if p.title %}{% assign known = 'true' %}{% endif %}
+{% if fallback == '26-12-08_gemini_altered_mental_status_guide.md' %}
+{% assign label = '救急外来における急性意識障害の包括的精査ガイド（完全版）' %}
+{% assign tags = '救急医学・神経・老年医学 AIUEOTIPS AMS NCSE' %}
+{% assign known = 'true' %}
+{% endif %}
+<li class="doc" data-format="{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
 <a class="title" href="{{ p.url | relative_url | escape }}">{{ label | escape }}</a>
-<div class="meta"><span class="tag">{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
-<p class="filename">{{ p.path | remove_first: 'chatgpt/' | escape }}</p>
+<div class="meta"><span class="tag">{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}</span><span class="tag">{{ folder | escape }}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
+<p class="filename">{{ fullpath | remove_first: '/' | escape }}</p>
 </li>
 {% endif %}
-{% endif %}
+{% endunless %}
 {% endfor %}
 </ul>
 <p id="empty" hidden>該当する資料はありません。別のキーワードで検索してください。</p>
 </main>
-<footer><div class="wrap"><p>医学学習用の資料です。診療に利用する際は原著・最新の診療ガイドラインを確認してください。</p><p><a href="https://github.com/caroline675/medical-learning-pages">GitHubリポジトリ</a> · <a href="https://github.com/caroline675/medical-learning-pages/tree/main/chatgpt">保存ファイル</a></p><p>配色：デジタル庁デザインシステム等。CUD推奨配色セット制作委員会。</p></div></footer>
+<footer><div class="wrap"><p>医学学習用の資料です。診療に利用する際は原著・最新の診療ガイドラインを確認してください。</p><p><a href="https://github.com/caroline675/medical-learning-pages">GitHubリポジトリ</a> · <a href="https://github.com/caroline675/medical-learning-pages/tree/main">保存ファイル</a></p><p>配色：デジタル庁デザインシステム等。CUD推奨配色セット制作委員会。</p></div></footer>
 <dialog id="ds-dialog" class="ds-dialog" closedby="any" aria-labelledby="ds-title">
   <form method="dialog" class="ds-form">
     <div class="ds-head">
@@ -681,12 +701,13 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 
 <script>
 (() => {
- const q=document.getElementById('q'),format=document.getElementById('format'),list=document.getElementById('docs'),count=document.getElementById('count'),empty=document.getElementById('empty');
+ const q=document.getElementById('q'),format=document.getElementById('format'),folder=document.getElementById('folder'),list=document.getElementById('docs'),count=document.getElementById('count'),empty=document.getElementById('empty');
  const norm=s=>s.normalize('NFKC').toLocaleLowerCase('ja');
  const entries=[...list.querySelectorAll('.doc')],seen=new Set();
  const items=entries.filter(item=>{const href=item.querySelector('a').href;if(seen.has(href)){item.remove();return false}seen.add(href);return true});
- function filter(){const words=norm(q.value.trim()).split(/\s+/).filter(Boolean);let n=0;for(const item of items){const hay=norm(item.textContent+' '+item.dataset.keywords);const show=(!format.value||item.dataset.format===format.value)&&words.every(w=>hay.includes(w));item.hidden=!show;if(show)n++}count.textContent=n+'件 / 全'+items.length+'件';empty.hidden=n!==0}
- q.addEventListener('input',filter);format.addEventListener('change',filter);document.getElementById('clear').addEventListener('click',()=>{q.value='';format.value='';filter();q.focus()});filter();
+ for(const name of [...new Set(items.map(item=>item.dataset.folder))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja'))){const opt=document.createElement('option');opt.value=name;opt.textContent=name;folder.append(opt)}
+ function filter(){const words=norm(q.value.trim()).split(/\s+/).filter(Boolean);let n=0;for(const item of items){const hay=norm(item.textContent+' '+item.dataset.keywords);const show=(!format.value||item.dataset.format===format.value)&&(!folder.value||item.dataset.folder===folder.value)&&words.every(w=>hay.includes(w));item.hidden=!show;if(show)n++}count.textContent=n+'件 / 全'+items.length+'件';empty.hidden=n!==0}
+ q.addEventListener('input',filter);format.addEventListener('change',filter);folder.addEventListener('change',filter);document.getElementById('clear').addEventListener('click',()=>{q.value='';format.value='';folder.value='';filter();q.focus()});filter();
  // New documents may have English filenames: read their titles from the same published site.
  // No external API or token is required. A failed title read leaves the working filename link.
  const unknown=items.filter(item=>item.dataset.known!=='true');
