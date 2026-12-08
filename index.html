@@ -542,12 +542,14 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 <noscript><p>JavaScriptが無効なため検索は利用できませんが、すべての資料リンクは閲覧できます。</p></noscript>
 <div class="count"><h2>保存資料</h2><p id="count" role="status" aria-live="polite"></p></div>
 <ul id="docs">
+{% assign page_source_paths = site.pages | map: 'path' %}
 {% assign static_docs = site.static_files | sort: 'path' | reverse %}
 {% for f in static_docs %}
 {% assign fullpath = f.path | prepend: '/' | replace: '//', '/' %}
+{% assign source_path = fullpath | remove_first: '/' %}
 {% assign ext = f.extname | downcase %}
 {% assign name_lower = f.name | downcase %}
-{% unless fullpath == '/index.html' or fullpath == '/404.html' or fullpath contains '/_' or fullpath contains '/.' or name_lower == 'readme.md' %}
+{% unless fullpath == '/index.html' or fullpath == '/404.html' or fullpath contains '/_' or fullpath contains '/.' or name_lower == 'readme.md' or page_source_paths contains source_path or page_source_paths contains fullpath %}
 {% assign pathparts = fullpath | remove_first: '/' | split: '/' %}
 {% assign folder = 'ルート' %}
 {% if pathparts.size > 1 %}{% assign folder = pathparts | first %}{% endif %}
@@ -577,7 +579,7 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 {% assign tags = '救急医学・神経・老年医学 AIUEOTIPS AMS NCSE' %}
 {% assign known = 'true' %}
 {% endcase %}
-<li class="doc" data-format="{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
+<li class="doc" data-source="{{ source_path | escape }}" data-origin="static" data-format="{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
 <a class="title" href="{{ f.path | relative_url | escape }}">{{ label | escape }}</a>
 <div class="meta"><span class="tag">{% if ext == '.html' %}HTML{% else %}Markdown{% endif %}</span><span class="tag">{{ folder | escape }}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
 <p class="filename">{{ fullpath | remove_first: '/' | escape }}</p>
@@ -605,7 +607,7 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 {% assign tags = '救急医学・神経・老年医学 AIUEOTIPS AMS NCSE' %}
 {% assign known = 'true' %}
 {% endif %}
-<li class="doc" data-format="{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
+<li class="doc" data-source="{{ fullpath | remove_first: '/' | escape }}" data-origin="page" data-format="{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}" data-known="{{ known }}" data-folder="{{ folder | escape }}" data-keywords="{{ tags | escape }}">
 <a class="title" href="{{ p.url | relative_url | escape }}">{{ label | escape }}</a>
 <div class="meta"><span class="tag">{% if suffix == 'html' %}HTML{% else %}Markdown{% endif %}</span><span class="tag">{{ folder | escape }}</span>{% if tags != '' %}<span>{{ tags | escape }}</span>{% endif %}</div>
 <p class="filename">{{ fullpath | remove_first: '/' | escape }}</p>
@@ -703,8 +705,22 @@ footer{border-block-start:1px solid var(--border-ui,#767676);padding-block:1.5re
 (() => {
  const q=document.getElementById('q'),format=document.getElementById('format'),folder=document.getElementById('folder'),list=document.getElementById('docs'),count=document.getElementById('count'),empty=document.getElementById('empty');
  const norm=s=>s.normalize('NFKC').toLocaleLowerCase('ja');
- const entries=[...list.querySelectorAll('.doc')],seen=new Set();
- const items=entries.filter(item=>{const href=item.querySelector('a').href;if(seen.has(href)){item.remove();return false}seen.add(href);return true});
+ // A Markdown source may appear as both a static file and a rendered Jekyll page.
+ // Deduplicate by source path (not title or basename); keep the rendered page.
+ const entries=[...list.querySelectorAll('.doc')], bySource=new Map();
+ for(const item of entries){
+  const source=item.dataset.source;
+  if(!source)continue;
+  const previous=bySource.get(source);
+  if(!previous || (previous.dataset.origin!=='page' && item.dataset.origin==='page'))bySource.set(source,item);
+ }
+ const seen=new Set();
+ const items=entries.filter(item=>{
+  if(item.dataset.source && bySource.get(item.dataset.source)!==item){item.remove();return false}
+  const href=item.querySelector('a').href;
+  if(seen.has(href)){item.remove();return false}
+  seen.add(href);return true;
+ });
  for(const name of [...new Set(items.map(item=>item.dataset.folder))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja'))){const opt=document.createElement('option');opt.value=name;opt.textContent=name;folder.append(opt)}
  function filter(){const words=norm(q.value.trim()).split(/\s+/).filter(Boolean);let n=0;for(const item of items){const hay=norm(item.textContent+' '+item.dataset.keywords);const show=(!format.value||item.dataset.format===format.value)&&(!folder.value||item.dataset.folder===folder.value)&&words.every(w=>hay.includes(w));item.hidden=!show;if(show)n++}count.textContent=n+'件 / 全'+items.length+'件';empty.hidden=n!==0}
  q.addEventListener('input',filter);format.addEventListener('change',filter);folder.addEventListener('change',filter);document.getElementById('clear').addEventListener('click',()=>{q.value='';format.value='';folder.value='';filter();q.focus()});filter();
