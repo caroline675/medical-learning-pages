@@ -14,7 +14,7 @@
 </style></head><body>
 <a class="skip" href="#main">本文に移動</a>
 <header><p class="note">救急医学・感染症・鑑別診断 / 2026-12-08</p><h1>救急外来のCT陰性発熱</h1><p>質問と回答を会話順に保存した記録</p><button id="settings" type="button">表示設定</button></header>
-<main id="main"><p class="note" id="archive-note">保存注記：会話本文を統合・要約せず、現在のチャット文脈から順に転記。動的UI・グラフはHTML表・SVG等へ変換し、元の検索画像・チャット固有の引用リンクは取得不能のため省略。本文に明示された書誌情報・DOI・PMID・URLを保持する。原文エクスポートとの完全一致、文献データの再検証は未実施。元回答に含まれる訂正・留保も保持する。</p><nav aria-label="目次"><strong>目次</strong><ol id="toc"><li><a href="#turn1">Sick / Not sickの鑑別</a></li><li><a href="#turn2">CT陰性発熱の疫学データ</a></li><!-- TOC INSERT --></ol></nav>
+<main id="main"><p class="note" id="archive-note">保存注記：会話本文を統合・要約せず、現在のチャット文脈から順に転記。動的UI・グラフはHTML表・SVG等へ変換し、元の検索画像・チャット固有の引用リンクは取得不能のため省略。本文に明示された書誌情報・DOI・PMID・URLを保持する。原文エクスポートとの完全一致、文献データの再検証は未実施。元回答に含まれる訂正・留保も保持する。</p><nav aria-label="目次"><strong>目次</strong><ol id="toc"><li><a href="#turn1">Sick / Not sickの鑑別</a></li><li><a href="#turn2">CT陰性発熱の疫学データ</a></li><li><a href="#turn3">非感染性疾患の疫学と鑑別</a></li></ol></nav>
 <section class="turn" id="turn1"><h2>会話 1 — 鑑別診断と初期対応</h2><pre class="source">## ユーザー
 
 救急外来。発熱あり。採血で白血球高値、炎症反応高値
@@ -663,7 +663,9 @@ Dumon et al. Br J Radiol 2025 [DOI: 10.1093/bjr/tqaf150] [PMID: 40638233] の後
 | qSOFA ≥2 | 6.687 | 2.568–17.410 |
 | CRP &gt;5.15 mg/dL | 9.773 | 3.944–24.217 |
 
-右側ほどCTで感染源が判明しやすい（元回答のフォレストプロット）。
+@forest
+
+右側ほどCTで感染源が判明しやすい。
 
 （Sung WY et al. Signa Vitae 2024 [DOI: 10.22514/sv.2024.086] の単施設後ろ向き観察研究）。
 
@@ -847,14 +849,307 @@ Dumonらの2025年の研究では、CTで感染源が認められないことの
 また、その中では尿路感染症の比重が大きく、菌血症、心血管系感染症、ウイルス感染症も重要です。
 
 ただし、造影CTで完全に異常を認めない患者だけに限定した疾患別頻度、およびSickとNot sickを直接比較した疫学データについては、依然としてエビデンスが不足しています。</pre></section>
-<!-- INSERT -->
+<section class="turn" id="turn3"><h2>会話 3 — 非感染性疾患の疫学と鑑別</h2><pre class="source">## ユーザー
+
+非感染症について
+
+## ChatGPT
+
+# CT陰性発熱における非感染性疾患の疫学と鑑別
+
+救急外来で発熱、好中球優位の白血球増多、CRP上昇があり、胸腹部造影CTで明らかな熱源を認めない場合、非感染性疾患については、特に以下の病態を重視します。
+
+**急性発症であれば結晶誘発性関節炎、血栓塞栓症、薬剤関連疾患、心筋炎。数日から数週間持続する発熱であれば、膠原病・血管炎・悪性腫瘍の重要性が増します。**
+
+ただし、感染症に比べ、CT陰性発熱に限定した非感染性疾患の疫学データはかなり乏しいのが実情です。
+
+## 1. 非感染性発熱はどの程度存在するのか
+
+### 急性発熱・熱源不明発熱に関する研究
+
+| 研究 | 対象 | 非感染性疾患の割合 |
+|---|---|---|
+| Dumon 2025・フランス | CTで感染源不明の235例 | 28.1%に重要な非感染性画像所見 |
+| 松田 2019・日本 | 救急外来で熱源不明の入院患者24例 | 8.3% |
+| Kucukardali 2010・トルコの高齢者研究 | 急性発熱による入院185例 | 17.3% |
+| 内田 2012・日本 | 総合診療部の発熱入院患者221例 | 悪性腫瘍4.1%、膠原病3.2% |
+
+（Dumon et al. Br J Radiol 2025 [DOI: 10.1093/bjr/tqaf150] [PMID: 40638233]、松田隼ほか 日救急医会関東誌 2019 [DOI: 10.24697/jaamkanto.39.3_341]、高齢者急性発熱研究 [PMID: 21151521]、内田真一ほか 日プライマリ・ケア連合学会誌 2012 [DOI: 10.14442/generalist.35.279] の各観察研究）。
+
+注意すべきなのは、Dumonらの28.1%という数字です。これはCTで感染源を認めなかったものの、悪性腫瘍や血栓症などの重要な非感染性画像所見を認めた割合であり、それらが発熱の原因であると確定した割合ではありません。
+
+**胸腹部造影CTで感染性・非感染性のいずれの異常も認めない患者に限定した場合、非感染性疾患の正確な頻度は不明です。**
+
+### 高齢者の急性発熱185例における原因疾患
+
+トルコの高齢者入院患者を対象とした研究では、以下のような疾患分布でした。
+
+**高齢者の急性発熱：185例**
+
+@bars 感染症（135例）=73;非感染性疾患（32例）=17.3;原因不明（18例）=9.7
+
+**非感染性疾患32例の内訳**
+割合は非感染性疾患32例を分母とする。
+
+@bars 血液悪性疾患（10例）=31.3;リウマチ性疾患（8例）=25;固形癌（7例）=21.9;血管炎（7例）=21.9
+
+J Clin Med Res 2010 [PMID: 21151521] の高齢者入院患者の観察研究。
+
+ただし、感染症科への入院患者を対象とした研究であり、CT陰性患者に限定したものではありません。偽痛風などの頻度を評価するには適切な集団とはいえません。
+
+## 2. Sickな患者における非感染性疾患の疫学：Sepsis mimics
+
+敗血症と考えて初期治療を開始したものの、最終的には非感染性疾患であった患者の研究は、今回の疑問に間接的に答えるものです。
+
+**敗血症疑い患者に占める非感染性疾患の割合**
+
+@bars Hooper 2023：救急外来・Sepsis-3基準を満たす8,267例=8.5;Heffner 2010：救急外来・重症敗血症疑い211例=17.5;スウェーデン2024：ICU入室時の敗血症疑い2,664例=25;Heffner 2010・培養陰性群：重症敗血症疑いで培養陰性116例=31.9
+
+異なる選択基準を用いた研究であり、直接比較・統合はできない。
+
+特に重要なのは、米国4施設の救急外来患者8,267例を対象とした研究です。
+
+最終的に感染症ではなかった患者は699例（8.5%）であり、救急外来で「感染源不明」と判断されたことは、肺炎を感染源と判断された場合と比較して、感染症の誤診と強く関連していました（調整OR 6.39、95% CI：5.14–7.94、p＜0.001）（Hooper GA et al. Clin Infect Dis 2023 [DOI: 10.1093/cid/ciad101] [PMID: 36806551] の多施設後ろ向きコホート研究）。
+
+また、重症敗血症疑い211例の研究では、培養陰性116例の最終診断は以下の通りでした。
+
+**重症敗血症疑い・培養陰性116例の最終診断**
+
+@bars 臨床的感染症=44;非典型感染症=8;非感染性疾患=32;原因不明=16
+
+Heffner AC et al. Clin Infect Dis 2010 [DOI: 10.1086/650580] [PMID: 20144044] の観察研究。
+
+CT陰性かつ培養陰性で、治療経過も感染症として非典型的であれば、非感染性疾患の検索が一層重要になります。
+
+## 3. Sickな場合の非感染性発熱の鑑別
+
+| 疾患群 | 疾患 | 診断の手掛かり |
+|---|---|---|
+| 心血管系 | **急性心筋炎** | 不釣り合いな頻脈、嘔気、トロポニン上昇 |
+| 心血管系 | 肺血栓塞栓症 | 頻呼吸、低酸素血症、右心負荷 |
+| 心血管系 | 急性心筋梗塞 | 心電図変化、トロポニン上昇 |
+| 虚血性疾患 | 急性腸間膜虚血 | 乳酸上昇、腹痛、心房細動 |
+| 内分泌 | **副腎クリーゼ** | 低血圧、低Na、低血糖 |
+| 内分泌 | **甲状腺クリーゼ** | 頻脈、消化器症状、心不全 |
+| 薬剤性 | 悪性症候群 | 筋強剛、CK上昇 |
+| 薬剤性 | セロトニン症候群 | クローヌス、反射亢進 |
+| 薬剤性 | DRESS・DIHS | 薬剤歴、皮疹、肝障害、好酸球増多 |
+| 環境性 | 熱中症 | 暑熱曝露、意識障害 |
+| 免疫性 | **血球貪食症候群（HLH）** | フェリチン高値、血球減少、肝障害 |
+| 免疫性 | 成人Still病・MAS | 弛張熱、関節痛、凝固異常 |
+| 免疫性 | 全身性血管炎 | 腎障害、紫斑、多臓器障害 |
+| 血液疾患 | 急性白血病・悪性リンパ腫 | LDH上昇、血球異常 |
+| 血液疾患 | 血管内大細胞型B細胞リンパ腫 | 高LDH血症、低酸素血症、神経症状 |
+| 組織傷害 | 横紋筋融解症 | CK著明高値、筋痛 |
+| 組織傷害 | 急性膵炎 | リパーゼ上昇、腹痛、初期CT陰性 |
+
+この中で特に、胸腹部造影CTだけでは診断が困難で、救急外来での追加検査により診断に近づけるのは、**心筋炎、副腎クリーゼ、甲状腺クリーゼ、薬剤関連疾患**です。
+
+---
+
+## 4. Not sickな場合の非感染性発熱の鑑別
+
+急性期の救急外来では、古典的不明熱の鑑別をそのまま当てはめるよりも、発症からの時間で分類した方が実用的です。
+
+**発熱の持続期間と重要な非感染性疾患**
+
+@timeline
+
+典型的な臨床経過を示した概念図。疫学的な発症時間の分布を示すものではない。
+
+### 疾患別の鑑別
+
+| 疾患 | 特徴 | 追加検査・診察 |
+|---|---|---|
+| **偽痛風** | 高齢者、急性発熱、体動困難 | 関節診察・関節穿刺 |
+| **Crowned dens syndrome** | 後頸部痛、頸部回旋制限 | 頸椎単純CT |
+| 痛風 | 急性関節痛、関節炎の既往 | 関節穿刺 |
+| **薬剤熱** | 発熱の割に全身状態良好な場合がある | 薬剤歴 |
+| 深部静脈血栓症 | 臥床、悪性腫瘍、下肢浮腫 | 下肢静脈エコー |
+| 肺血栓塞栓症 | 軽度の息切れ、頻脈 | 肺動脈造影CT |
+| 急性心膜炎 | 軽い胸部症状、体位依存性 | ECG・心エコー |
+| 亜急性甲状腺炎 | 前頸部痛、頻脈 | TSH、FT4、甲状腺エコー |
+| リウマチ性多発筋痛症 | 両肩・股関節周囲痛 | ESR、CRP、関節診察 |
+| 巨細胞性動脈炎 | 新規頭痛、顎跛行、視覚症状 | 側頭動脈エコー |
+| 成人Still病 | 弛張熱、咽頭痛、関節痛 | フェリチン |
+| 菊池病 | 若年者、頸部リンパ節腫脹 | 頸部エコー、リンパ節生検 |
+| ANCA関連血管炎 | 血尿、蛋白尿、耳鼻科症状 | 尿沈渣、ANCA |
+| 全身性エリテマトーデス | 関節痛、皮疹、血球減少 | ANA、補体、抗dsDNA抗体 |
+| 悪性リンパ腫 | 遷延する発熱、寝汗、LDH上昇 | 血液学的精査 |
+| 家族性地中海熱 | 周期性発熱、腹痛、胸痛 | 発熱歴、遺伝学的検査 |
+
+## 5. 特に重視したい非感染性疾患と定量的データ
+
+### ① 偽痛風・Crowned dens syndrome
+
+日本の高齢者救急においては、積極的に検索する価値が高い疾患です。
+
+ピロリン酸カルシウム結晶沈着症（Calcium Pyrophosphate Deposition Disease / CPPD）では、局所の関節炎に伴って強い全身性炎症反応が生じることがあります。
+
+日本の8施設で診断されたCrowned dens syndrome 72例の研究では、以下のような臨床像が報告されています。
+
+@bars 頸部回旋制限（57/64例）=89.1;後頸部圧痛（39/55例）=70.9;全身脱力（35/67例）=52.2;37.5℃を超える発熱（30/65例）=46.2
+
+CRP中央値：8.8 mg/dL（IQR：3.3～15.8 mg/dL）
+
+（Isono H et al. J Gen Fam Med 2023 [DOI: 10.1002/jgf2.616] [PMID: 37261038] の国内多施設後ろ向き症例集積研究）。
+
+CRPが10～15 mg/dLを超えることもあり、炎症反応の強さだけでは感染症と区別できません。
+
+高齢者で発熱と体動困難があり、胸腹部CTで熱源が見つからなければ、以下の部位を他動的に動かしてみることが重要です。
+
+| 診察部位 | 評価方法 |
+|---|---|
+| 頸椎 | 左右への回旋 |
+| 肩関節 | 他動挙上・内外旋 |
+| 手関節 | 他動掌背屈 |
+| 股関節 | 内外旋 |
+| 膝関節 | 他動屈伸・関節液貯留 |
+| 足関節 | 他動背屈・底屈 |
+
+### ② 薬剤熱
+
+薬剤熱（Drug Fever）は、画像で全く異常を認めない発熱の代表的な原因です。
+
+薬剤熱を疑う所見は、新規薬剤の開始、発熱の程度に比べた全身状態の良好さ、比較的徐脈、皮疹、好酸球増多などです。ただし、これらの所見が揃うとは限りません。
+
+抗菌薬による薬剤熱の一部の症例集積研究では、比較的徐脈が83～100%に認められていますが、研究によって定義が異なり、診断性能は確立されていません。
+
+また、薬剤中止後72時間以内の解熱は診断を支持します（Someko H et al. Ann Clin Epidemiol 2023 [DOI: 10.37737/ace.23013] [PMID: 38504950] のナラティブレビュー）。
+
+| 原因となり得る薬剤 | 代表例 |
+|---|---|
+| 抗菌薬 | βラクタム系、ST合剤、バンコマイシン |
+| 抗てんかん薬 | フェニトイン、カルバマゼピン |
+| 高尿酸血症治療薬 | アロプリノール |
+| 抗不整脈薬 | キニジンなど |
+| 抗結核薬 | リファンピシンなど |
+
+肝障害、腎障害、皮疹、粘膜病変を伴う場合は、単純な薬剤熱ではなく重症薬剤過敏反応を考えます。
+
+### ③ 肺血栓塞栓症
+
+肺血栓塞栓症（Pulmonary Embolism / PE）でも発熱が生じます。
+
+PIOPED研究の解析では、他に発熱の原因が認められなかったPE患者311例中43例（14%）で発熱を認めました（Stein PD et al. Chest 2000 [PMID: 10631196] の前向き研究の二次解析）。
+
+ただし、これはPE患者における発熱の頻度であり、熱源不明発熱患者におけるPEの頻度ではありません。
+
+通常の胸腹部造影CTが門脈相や平衡相で撮像されている場合、小さな肺動脈血栓は十分に除外できません。
+
+発熱に加えて軽度の頻脈、頻呼吸、低酸素血症がある患者では再検討する価値があります。
+
+### ④ リウマチ性多発筋痛症・巨細胞性動脈炎
+
+リウマチ性多発筋痛症（Polymyalgia Rheumatica / PMR）や巨細胞性動脈炎（Giant Cell Arteritis / GCA）は、高齢者の熱源不明発熱における重要な鑑別です。
+
+典型的な関節痛や頭痛が目立たず、全身倦怠感、食欲不振、体動困難を主体とする場合があります。
+
+特に大型血管病変主体のGCAでは、通常の胸腹部CTで明瞭な血管壁肥厚を認めない場合があります。
+
+### ⑤ 成人Still病
+
+成人Still病（Adult-onset Still's Disease / AOSD）は、細菌感染症に類似した血液検査所見を呈する代表的な膠原病です。
+
+好中球優位の白血球増多、著明なCRP上昇、高熱、咽頭痛、関節痛の組み合わせが重要です。フェリチン測定は診断の補助になりますが、高値のみで確定することはできません。
+
+### ⑥ 血管内大細胞型B細胞リンパ腫
+
+血管内大細胞型B細胞リンパ腫（Intravascular Large B-cell Lymphoma / IVLBCL）は、画像診断で腫瘤を形成しないことが特徴であり、CT陰性発熱という文脈では覚えておくべき疾患です。
+
+発熱、LDH著明高値、血球減少、原因不明の低酸素血症や神経症状などを伴う場合に疑い、ランダム皮膚生検や骨髄検査を検討します。
+
+急性発熱患者全体における頻度は低いものの、発熱が遷延する場合には重要性が増します。
+
+---
+
+## 6. 発熱が遷延した場合：日本の不明熱の疫学
+
+急性期の救急外来とは異なりますが、熱源不明のまま発熱が続く場合には、国内の古典的不明熱の研究が参考になります。
+
+日本の16施設、141例の前向き研究では、非感染性炎症性疾患（Non-infectious Inflammatory Disease / NIID）が48例、34.0%と最も多い原因でした（Naito T et al. BMJ Open 2019 [DOI: 10.1136/bmjopen-2019-032059] [PMID: 31748308] の国内多施設前向き研究）。
+
+また、日本の古典的不明熱256例の研究では以下のような分布でした。
+
+**日本の古典的不明熱256例**
+
+@bars 原因不明=28.9;感染症=27.7;非感染性炎症性疾患=18.4;その他=14.8;悪性腫瘍=10.2
+
+Analysis of 256 cases of classic fever of unknown origin. 2014 [PMID: 25366005] の観察研究。
+
+膠原病・血管炎・悪性腫瘍は、初診時の急性発熱よりも、発熱が数週間持続した患者で相対的に重要になります。
+
+## 7. 採血から非感染性発熱を疑うためのポイント
+
+白血球数とCRPだけでは鑑別が困難です。それ以外の検査データの組み合わせが重要になります。
+
+| 検査所見 | 特に考える非感染性疾患 |
+|---|---|
+| 好中球増多＋CRP著明高値 | 偽痛風、Still病 |
+| 好酸球増多＋肝障害 | 薬剤過敏反応 |
+| フェリチン著明高値 | Still病、HLH、MAS |
+| LDH著明高値 | 悪性リンパ腫、組織虚血 |
+| 血小板増多＋ESR高値 | PMR、GCA |
+| 血球減少＋LDH高値 | 血液悪性腫瘍、HLH |
+| CK著明高値 | 横紋筋融解症、悪性症候群 |
+| トロポニン上昇 | 心筋炎、心筋梗塞 |
+| 血尿＋蛋白尿 | 血管炎、SLE |
+| 低Na＋低血糖 | 副腎不全 |
+| TSH低値＋FT4高値 | 甲状腺中毒症 |
+| Dダイマー上昇 | 血栓塞栓症、DIC、悪性腫瘍 |
+
+フェリチン、LDH、CK、尿沈渣は、原因不明の炎症反応上昇を感染症以外の方向に展開する際に有用です。ただし、全例に一律に追加するのではなく、病歴・診察所見に応じて選択します。
+
+---
+
+## 8. 救急外来で実際に使う鑑別リスト
+
+今回のようなセッティングであれば、以下の疾患に絞って覚えておくと実用的です。
+
+### Sick
+
+緊急治療を要する非感染性疾患
+
+1. 急性心筋炎
+2. 肺血栓塞栓症
+3. 副腎クリーゼ
+4. 甲状腺クリーゼ
+5. 腸間膜虚血
+6. 悪性症候群
+7. セロトニン症候群
+8. HLH・MAS
+9. 熱中症
+10. 全身性血管炎
+
+### Not sick
+
+急性期・亜急性期の非感染性疾患
+
+1. 偽痛風・痛風
+2. Crowned dens syndrome
+3. 薬剤熱
+4. 深部静脈血栓症・PE
+5. 急性心膜炎
+6. 亜急性甲状腺炎
+7. PMR・GCA
+8. 成人Still病
+9. 悪性リンパ腫
+10. その他の膠原病
+
+この順位は疫学的頻度ではなく、緊急性、診断可能性、胸腹部CTで検出しにくいことを考慮した臨床的優先順位です。
+
+なお、前掲のトルコの高齢者185例の研究について、正確な書誌情報はCagatay AA et al. **J Aging Res 2010** [DOI: 10.4061/2010/380892] [PMID: 21151521] です。冒頭の著者名・雑誌名を訂正します。
+
+**私なら、特に高齢者のNot sickなCT陰性発熱患者では、偽痛風・Crowned dens syndrome・薬剤熱・血栓症の4群を意識的に検索します。** 発熱が遷延する場合には、PMR・GCA・成人Still病・悪性リンパ腫へと鑑別を広げます。
+
+一方、Sickな患者では感染症への初期対応と並行して、心筋炎や内分泌クリーゼなどのSepsis mimicsを検索する、という方針が合理的です。</pre></section>
 </main><footer><p class="note">会話記録・学習用。臨床判断には原著・現行ガイドラインを確認すること。</p><p class="note">CUD配色：カラーユニバーサルデザイン推奨配色セット制作委員会。</p></footer>
 <dialog id="display"><h2 style="margin-top:0">表示設定</h2><fieldset><legend>デザインシステム配色</legend><label><input type="radio" name="theme" value="dads">デジタル庁（DADS）標準</label><label><input type="radio" name="theme" value="academic">CUD 推奨配色（学術・色覚配慮）</label><label><input type="radio" name="theme" value="material">Material Design 3（ティール）</label><label><input type="radio" name="theme" value="material-blue">Material Design 3（Google ブルー）</label><label><input type="radio" name="theme" value="material-neutral">Material Design 3（ブルー・ニュートラル）</label></fieldset><fieldset><legend>外観モード</legend><label><input type="radio" name="mode" value="system">システム連動</label><label><input type="radio" name="mode" value="light">ライト固定</label><label><input type="radio" name="mode" value="dark">ダーク固定</label></fieldset><button id="closeSettings" type="button">完了</button></dialog>
 <script>
 (function(){
 const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function inline(s){return e(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2">$1</a>').replace(/\[DOI:\s*(10\.[^\]\s]+)\]/g,'<a href="https://doi.org/$1">[DOI: $1]</a>').replace(/\[PMID:\s*(\d+)\]/g,'<a href="https://pubmed.ncbi.nlm.nih.gov/$1/">[PMID: $1]</a>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')}
-function render(pre){const a=pre.textContent.split('\n');let i=0,out='';const cell=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());while(i<a.length){const s=a[i].trim();if(!s){i++;continue}if(s.startsWith('@bars ')){const entries=s.slice(6).split(';');out+='<div class="figure" role="group" aria-label="グラフ">';for(const ent of entries){const j=ent.lastIndexOf('='),label=ent.slice(0,j),v=Number(ent.slice(j+1));out+='<div class="rowlabel"><span>'+e(label)+'</span><b>'+v+'%</b></div><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="height:14px;margin:.15rem 0 .8rem"><rect class="track" x="0.5" y="0.5" width="99" height="3"/><rect class="bar" x="0.5" y="0.5" width="'+Math.min(99,Math.max(0,v*.99))+'" height="3"/></svg>'}out+='</div>';i++;continue}if(s==='---'){out+='<hr>';i++;continue}if(/^#{1,6} /.test(s)){const m=s.match(/^(#+) (.*)$/),n=Math.min(6,m[1].length+2);out+='<h'+n+'>'+inline(m[2])+'</h'+n+'>';i++;continue}if(s.startsWith('|')&&i+1<a.length&&/^\|[\s:|\-]+\|$/.test(a[i+1].trim())){out+='<div class="tbl" tabindex="0" role="region" aria-label="データ表"><table><thead><tr>'+cell(s).map(c=>'<th scope="col">'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';i+=2;while(i<a.length&&a[i].trim().startsWith('|')){out+='<tr>'+cell(a[i++]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>'}out+='</tbody></table></div>';continue}if(/^(- |\d+\. )/.test(s)){const ordered=/^\d+\. /.test(s),re=ordered?/^\d+\. /:/^- /,tag=ordered?'ol':'ul';out+='<'+tag+'>';while(i<a.length&&re.test(a[i].trim())){let t=a[i++].trim().replace(re,'');out+=t.startsWith('[ ] ')?'<li><label><input type="checkbox">'+inline(t.slice(4))+'</label></li>':'<li>'+inline(t)+'</li>'}out+='</'+tag+'>';continue}let p=[s];i++;while(i<a.length&&a[i].trim()&&!/^(#|\||- |\d+\. |@bars |---)/.test(a[i].trim()))p.push(a[i++].trim());out+='<p>'+p.map(inline).join('<br>')+'</p>'}const d=document.createElement('div');d.className='rendered';d.innerHTML=out;pre.replaceWith(d)}
+function render(pre){const a=pre.textContent.split('\n');let i=0,out='';const cell=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());while(i<a.length){const s=a[i].trim();if(!s){i++;continue}if(s==='@timeline'){out+="<div class=\"figure\"><svg viewBox=\"0 0 340 298\" role=\"img\" aria-label=\"発症当日から数週間までの非感染性疾患の概念的な時間分布\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"128\" y=\"17\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">発症当日</text><line x1=\"128\" x2=\"128\" y1=\"27\" y2=\"275\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-dasharray=\"3 3\"/><text x=\"194\" y=\"17\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">数日</text><line x1=\"194\" x2=\"194\" y1=\"27\" y2=\"275\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-dasharray=\"3 3\"/><text x=\"253\" y=\"17\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">1週間</text><line x1=\"253\" x2=\"253\" y1=\"27\" y2=\"275\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-dasharray=\"3 3\"/><text x=\"317\" y=\"17\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">数週間</text><line x1=\"317\" x2=\"317\" y1=\"27\" y2=\"275\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-dasharray=\"3 3\"/><text x=\"0\" y=\"45\" font-size=\"11\" fill=\"currentColor\">結晶誘発性関節炎</text><rect class=\"bar\" x=\"128\" y=\"33\" width=\"113\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"72\" font-size=\"11\" fill=\"currentColor\">血栓塞栓症</text><rect class=\"bar\" x=\"128\" y=\"60\" width=\"127\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"99\" font-size=\"11\" fill=\"currentColor\">心膜炎・心筋炎</text><rect class=\"bar\" x=\"128\" y=\"87\" width=\"141\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"126\" font-size=\"11\" fill=\"currentColor\">薬剤熱</text><rect class=\"bar\" x=\"147\" y=\"114\" width=\"170\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"153\" font-size=\"11\" fill=\"currentColor\">亜急性甲状腺炎</text><rect class=\"bar\" x=\"157\" y=\"141\" width=\"160\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"180\" font-size=\"11\" fill=\"currentColor\">成人Still病</text><rect class=\"bar\" x=\"163\" y=\"168\" width=\"160\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"207\" font-size=\"11\" fill=\"currentColor\">PMR・GCA</text><rect class=\"bar\" x=\"180\" y=\"195\" width=\"145\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"234\" font-size=\"11\" fill=\"currentColor\">全身性血管炎</text><rect class=\"bar\" x=\"181\" y=\"222\" width=\"144\" height=\"16\" rx=\"3\"/><text x=\"0\" y=\"261\" font-size=\"11\" fill=\"currentColor\">悪性リンパ腫</text><rect class=\"bar\" x=\"209\" y=\"249\" width=\"116\" height=\"16\" rx=\"3\"/></svg></div>";i++;continue}if(s==='@forest'){out+="<div class=\"figure\"><svg viewBox=\"0 0 340 233\" role=\"img\" aria-label=\"感染源判明の独立予測因子、オッズ比と95%信頼区間\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"132\" y1=\"13\" x2=\"132\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.5\" stroke-dasharray=\"4 3\"/><text x=\"132\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">1</text><line x1=\"160.8988795837422\" y1=\"13\" x2=\"160.8988795837422\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"160.8988795837422\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">2</text><line x1=\"199.1011204162578\" y1=\"13\" x2=\"199.1011204162578\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"199.1011204162578\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">5</text><line x1=\"228\" y1=\"13\" x2=\"228\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"228\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">10</text><line x1=\"256.8988795837422\" y1=\"13\" x2=\"256.8988795837422\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"256.8988795837422\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">20</text><line x1=\"295.1011204162578\" y1=\"13\" x2=\"295.1011204162578\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"295.1011204162578\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">50</text><line x1=\"324\" y1=\"13\" x2=\"324\" y2=\"174\" stroke=\"currentColor\" stroke-opacity=\"0.15\" /><text x=\"324\" y=\"191\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\">100</text><text x=\"0\" y=\"27\" fill=\"currentColor\" font-size=\"11\" font-weight=\"600\">糖尿病</text><text x=\"0\" y=\"40\" fill=\"currentColor\" font-size=\"10\">2.67 (1.21–5.88)</text><line x1=\"139.91292488263412\" y1=\"30\" x2=\"205.88148944519486\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\"/><rect class=\"bar\" x=\"168.8982095062281\" y=\"26\" width=\"8\" height=\"8\"/><text x=\"0\" y=\"67\" fill=\"currentColor\" font-size=\"11\" font-weight=\"600\">悪性腫瘍</text><text x=\"0\" y=\"80\" fill=\"currentColor\" font-size=\"10\">13.27 (2.59–67.99)</text><line x1=\"171.67677735180018\" y1=\"70\" x2=\"307.91472395271467\" y2=\"70\" stroke=\"currentColor\" stroke-width=\"2\"/><rect class=\"bar\" x=\"235.8018918095652\" y=\"66\" width=\"8\" height=\"8\"/><text x=\"0\" y=\"107\" fill=\"currentColor\" font-size=\"11\" font-weight=\"600\">qSOFA ≥2</text><text x=\"0\" y=\"120\" fill=\"currentColor\" font-size=\"10\">6.69 (2.57–17.41)</text><line x1=\"171.3211218620943\" y1=\"110\" x2=\"251.11668202726378\" y2=\"110\" stroke=\"currentColor\" stroke-width=\"2\"/><rect class=\"bar\" x=\"207.22220702719042\" y=\"106\" width=\"8\" height=\"8\"/><text x=\"0\" y=\"147\" fill=\"currentColor\" font-size=\"11\" font-weight=\"600\">CRP &gt;5.15 mg/dL</text><text x=\"0\" y=\"160\" fill=\"currentColor\" font-size=\"10\">9.77 (3.94–24.22)</text><line x1=\"189.20994300184066\" y1=\"150\" x2=\"264.8755528102927\" y2=\"150\" stroke=\"currentColor\" stroke-width=\"2\"/><rect class=\"bar\" x=\"223.0426782819483\" y=\"146\" width=\"8\" height=\"8\"/><text x=\"228\" y=\"213\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">オッズ比（対数軸）</text></svg></div>";i++;continue}if(s.startsWith('@bars ')){const entries=s.slice(6).split(';');out+='<div class="figure" role="group" aria-label="グラフ">';for(const ent of entries){const j=ent.lastIndexOf('='),label=ent.slice(0,j),v=Number(ent.slice(j+1));out+='<div class="rowlabel"><span>'+e(label)+'</span><b>'+v+'%</b></div><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="height:14px;margin:.15rem 0 .8rem"><rect class="track" x="0.5" y="0.5" width="99" height="3"/><rect class="bar" x="0.5" y="0.5" width="'+Math.min(99,Math.max(0,v*.99))+'" height="3"/></svg>'}out+='</div>';i++;continue}if(s==='---'){out+='<hr>';i++;continue}if(/^#{1,6} /.test(s)){const m=s.match(/^(#+) (.*)$/),n=Math.min(6,m[1].length+2);out+='<h'+n+'>'+inline(m[2])+'</h'+n+'>';i++;continue}if(s.startsWith('|')&&i+1<a.length&&/^\|[\s:|\-]+\|$/.test(a[i+1].trim())){out+='<div class="tbl" tabindex="0" role="region" aria-label="データ表"><table><thead><tr>'+cell(s).map(c=>'<th scope="col">'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';i+=2;while(i<a.length&&a[i].trim().startsWith('|')){out+='<tr>'+cell(a[i++]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>'}out+='</tbody></table></div>';continue}if(/^(- |\d+\. )/.test(s)){const ordered=/^\d+\. /.test(s),re=ordered?/^\d+\. /:/^- /,tag=ordered?'ol':'ul';out+='<'+tag+'>';while(i<a.length&&re.test(a[i].trim())){let t=a[i++].trim().replace(re,'');out+=t.startsWith('[ ] ')?'<li><label><input type="checkbox">'+inline(t.slice(4))+'</label></li>':'<li>'+inline(t)+'</li>'}out+='</'+tag+'>';continue}let p=[s];i++;while(i<a.length&&a[i].trim()&&!/^(#|\||- |\d+\. |@bars |---)/.test(a[i].trim()))p.push(a[i++].trim());out+='<p>'+p.map(inline).join('<br>')+'</p>'}const d=document.createElement('div');d.className='rendered';d.innerHTML=out;pre.replaceWith(d)}
 document.querySelectorAll('pre.source').forEach(render);
 const dlg=document.getElementById('display'),btn=document.getElementById('settings');btn.onclick=()=>{for(const k of ['theme','mode']){const val=k==='theme'?document.documentElement.dataset.theme:document.documentElement.dataset.colorMode;const radio=dlg.querySelector('input[name="'+k+'"][value="'+val+'"]');if(radio)radio.checked=true}dlg.showModal()};dlg.addEventListener('change',ev=>{const x=ev.target;if(x.name==='theme')document.documentElement.dataset.theme=x.value;if(x.name==='mode')document.documentElement.dataset.colorMode=x.value;try{localStorage.setItem('med-'+x.name,x.value)}catch(e){}});document.getElementById('closeSettings').onclick=()=>dlg.close();dlg.addEventListener('click',ev=>{if(ev.target===dlg)dlg.close()});dlg.addEventListener('close',()=>btn.focus());window.addEventListener('storage',()=>{try{document.documentElement.dataset.theme=localStorage.getItem('med-theme')||'dads';document.documentElement.dataset.colorMode=localStorage.getItem('med-mode')||'system'}catch(e){}});
 })();
