@@ -882,7 +882,7 @@ details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
 <div><dt>使用スキル</dt><dd class="mono">medical-narrative-report(図解の追加: medical-visual-report)</dd></div>
 <div><dt>作成モデル</dt><dd>Gemini Neon (High)</dd></div>
 <div><dt>初回作成日時</dt><dd>2026-12-20 20:55 (JST)</dd></div>
-<div><dt>更新履歴</dt><dd>2026-12-21 10:40 (JST): 最新スキル(medical-narrative-report 2026-12-21改訂)準拠 — 本文幅拡張、図版計画role付与、「研究の詳細」折りたたみ化による読み物性向上</dd></div>
+<div><dt>更新履歴</dt><dd>2026-12-21 15:50 (JST): 第3.4節「若年者の正常な高いT波と超急性期T波（HATW）の見分け方」およびSVG図解3点（図15〜17）・文献48〜52を追加。／ 2026-12-21 10:40 (JST): 最新スキル(medical-narrative-report 2026-12-21改訂)準拠 — 本文幅拡張、図版計画role付与、「研究の詳細」折りたたみ化</dd></div>
 <div><dt>会話リンク</dt><dd>非公開（一般公開版では内部会話リンクを省略）</dd></div>
 </dl>
 </section>
@@ -1401,6 +1401,205 @@ details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
 <figcaption>図6: 超急性期T波からST上昇への模式的推移と、高カリウム血症のテント状T波との形態比較（模式図。推移は実測値ではなく教育的模式図。Moak, Turk J Emerg Med 2024. PMID: 39564439、Mills, J Am Coll Cardiol 2026. PMID: 42663357）。超急性期T波は基部が広く冠動脈領域に限局する点で、基部が狭くびまん性に現れる高K血症のテント状T波と区別される。</figcaption>
 </figure>
 
+
+<h3 class="sh">3.4 若年者の正常な高いT波と超急性期T波（HATW）はどう見分けるか</h3>
+<p>若年男性の前胸部誘導(V2〜V4)にみられる正常な高いT波と、まだST上昇が明瞭でない左前下行枝閉塞の<strong>超急性期T波(Hyperacute T wave / HATW)</strong>は、救急外来で最も迷いやすい鑑別の一つである。最大の理由は、<strong>T波の「絶対的な高さ(振幅)」だけでは両者を区別できない</strong>点にある。2023年の多施設前向き診断精度研究(2,457例、心筋梗塞445例[18%])でも、多くの誘導でT波振幅が95パーセンタイルを超えていることは心筋梗塞の診断にほとんど寄与しなかった<span class="cite">(Koechlin, Ann Emerg Med 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36774205/">PMID: 36774205</a>)</span>。さらに健常男性の17〜24歳では、V1〜V4のJ点が0.1 mV以上かつST角度20度以上の<strong>男性型早期再分極パターン</strong>が<strong>91%</strong>に達する<span class="cite">(Surawicz, J Am Coll Cardiol 2002. <a href="https://pubmed.ncbi.nlm.nih.gov/12446073/">PMID: 12446073</a>)</span>。</p>
+<p>したがって「Tall T wave」と「Hyperacute T wave」は同義ではない。2026年の第5次UDMIも、HATWを連続2誘導における<strong>「QRSに対して不釣り合いに大きな、幅広く対称的なT波」</strong>と定義している<span class="cite">(Mills, J Am Coll Cardiol 2026. <a href="https://pubmed.ncbi.nlm.nih.gov/42663357/">PMID: 42663357</a>、Smith, Ann Emerg Med 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36872197/">PMID: 36872197</a>)</span>。ベッドサイドの直感としては、正常高T波が<strong>「背が高いT波」</strong>であるのに対し、HATWは<strong>「QRSに比べて太っている(面積が大きい)T波」</strong>と捉えるとよい。</p>
+
+<figure id="fig15">
+<div class="fig-frame">
+<svg class="fig" viewBox="0 0 760 326" role="img" aria-labelledby="fig15t">
+<title id="fig15t">同じ高さのT波における正常高T波・超急性期T波（HATW）・高カリウム血症テント状T波の形態比較</title>
+<rect class="s-plain" x="12" y="10" width="736" height="24" rx="4"/>
+<text class="t-label" x="24" y="27">比較の前提：3波形とも T波の高さ h は同じ — 違うのは「QRSとの釣り合い・面積（Bulk）・対称性」</text>
+
+<rect class="o-1" x="12" y="44" width="236" height="270" rx="8"/>
+<text class="t-o1" x="24" y="66" style="font-size:13px">① 若年者の正常高T波・BER</text>
+<text class="t-note" x="24" y="84">「背が高いT波」（均衡）</text>
+<line class="s-grid" x1="24" y1="184" x2="236" y2="184"/>
+<line class="s-grid" x1="24" y1="108" x2="236" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="196" y="104">高さ h</text>
+<path class="o-1-line" d="M26 184 H42 Q48 174 54 184 H64 L70 192 L78 102 L90 226 L104 176 H128 Q162 152 178 108 Q188 144 198 184 H232"/>
+<text class="t-note" x="24" y="242">・QRSも大きく釣合が良い</text>
+<text class="t-note" x="24" y="260">・非対称（緩上昇→急下降）</text>
+<text class="t-note" x="24" y="278">・J点ノッチ・深いS波あり</text>
+<text class="t-o1" x="24" y="298" style="font-size:12px">→ 面積は相対的に小さい</text>
+
+<rect class="o-2" x="262" y="44" width="236" height="270" rx="8"/>
+<text class="t-o2" x="274" y="66" style="font-size:13px">② 超急性期T波（HATW）</text>
+<text class="t-note" x="274" y="84">「QRSに比し太ったT波」</text>
+<line class="s-grid" x1="274" y1="184" x2="486" y2="184"/>
+<line class="s-grid" x1="274" y1="108" x2="486" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="446" y="104">高さ h</text>
+<path class="o-2" d="M342 184 Q388 32 454 184 Z" fill-opacity="0.35"/>
+<path class="o-2-line" d="M276 184 H292 Q298 174 304 184 H314 L320 190 L328 134 L336 196 L344 176 Q388 40 454 184 H484"/>
+<text class="t-note" x="274" y="242">・QRSに対し不釣り合いに大</text>
+<text class="t-note" x="274" y="260">・基部が広く対称性が増す</text>
+<text class="t-note" x="274" y="278">・ST直線化・T波と一体化</text>
+<text class="t-o2" x="274" y="298" style="font-size:12px">→ 面積（Bulk）が極大</text>
+
+<rect class="o-5" x="512" y="44" width="236" height="270" rx="8"/>
+<text class="t-o5" x="524" y="66" style="font-size:13px">③ 高K血症テント状T波</text>
+<text class="t-note" x="524" y="84">「尖って基部が狭いT波」</text>
+<line class="s-grid" x1="524" y1="184" x2="736" y2="184"/>
+<line class="s-grid" x1="524" y1="108" x2="736" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="696" y="104">高さ h</text>
+<path class="o-5-line" d="M526 184 H538 Q544 180 550 184 H562 L568 192 L578 124 L592 200 L604 184 H628 L652 108 L676 184 H734"/>
+<text class="t-note" x="524" y="242">・基部が狭く鋭い（pinched）</text>
+<text class="t-note" x="524" y="260">・びまん性に出現しやすい</text>
+<text class="t-note" x="524" y="278">・P波平坦化・PR/QRS延長</text>
+<text class="t-o5" x="524" y="298" style="font-size:12px">→ QT短縮傾向</text>
+</svg>
+<div class="fig-legend">
+<span><i class="sw sw-o1"></i>正常高T波・良性早期再分極（BER）</span>
+<span><i class="sw sw-o2"></i>超急性期T波（網掛け＝大きいT波面積）</span>
+<span><i class="sw sw-o5"></i>高カリウム血症（参考）</span>
+</div>
+</div>
+<figcaption>図15: 同じ高さ h のT波における正常高T波・超急性期T波（HATW）・高カリウム血症テント状T波の比較（模式図。Mills, J Am Coll Cardiol 2026. PMID: 42663357、Meyers, JACC Adv 2025. PMID: 40892623）。T波の絶対的な高さではなく、QRS波との釣り合い・面積（Bulk）・対称性・STからの移行で鑑別する。</figcaption>
+</figure>
+
+<div class="tbl">
+<table>
+<caption>表3b: 若年者の正常高T波・良性早期再分極（BER） vs 超急性期T波（HATW） vs 高カリウム血症の3者比較</caption>
+<thead><tr><th scope="col">評価項目</th><th scope="col">若年者の正常高T波・BER</th><th scope="col">超急性期T波（HATW / OMI）</th><th scope="col">高カリウム血症（参考）</th></tr></thead>
+<tbody>
+<tr><td>QRSとの釣り合い</td><td>QRS振幅も大きく相対的に均衡</td><td>QRS振幅に対し<strong>不釣り合いに大きい</strong>(V4 R波減高など)</td><td>QRSは正常〜進行時に幅広化</td></tr>
+<tr><td>形態・面積・対称性</td><td>非対称性(緩上昇→急下降)、通常基部</td><td><strong>基部が広く(broad-based)・膨らみ(bulky)・対称性が増す</strong></td><td>基部が狭く(narrow-based)・鋭く尖る(テント状)</td></tr>
+<tr><td>ST部分との移行</td><td>上に凹(concave)で滑らかに移行</td><td>直線化・STと一体化・上に凸へ移行しうる</td><td>短縮または等電位</td></tr>
+<tr><td>QRS終末部(V2–V3)</td><td>深いS波が残る、またはJ点ノッチあり</td><td><strong>終末QRS歪み(TQRSD)</strong>(S波・J波とも消失)ありうる</td><td>該当せず(進行時はS波幅広化)</td></tr>
+<tr><td>分布・QT・対側性変化</td><td>生理的分布・QT正常〜やや短縮・対側性変化なし</td><td>冠動脈領域に限局・QT延長傾向・対側性ST低下ありうる</td><td>びまん性・QT短縮傾向・P平坦化/PR延長</td></tr>
+<tr><td>経時変化</td><td>不変(別日・心拍数変化でも95%で保持)</td><td>分〜数十分でST上昇へ進展、または二相性/陰転化</td><td>血清K値の変動に連動</td></tr>
+</tbody>
+</table>
+</div>
+<p>2025年には、この定性的な「量感(Bulk)」と「対称性(Symmetry)」を初めて定量化した<strong>HATWスコア</strong>が報告された<span class="cite">(Meyers, JACC Adv 2025. <a href="https://pubmed.ncbi.nlm.nih.gov/40892623/">PMID: 40892623</a>)</span>。J点〜T波終末の面積をQRS振幅で割った<em>Magnitude score</em>と、T頂点〜終末時間をJ点〜T頂点時間で割った<em>Symmetry score</em>を組み合わせ、STEMI基準を満たさない1,300例(5施設後ろ向き検証)で<strong>連続2誘導の平均HATWスコア ≥0.7</strong>は、急性冠動脈閉塞(TIMI 0–1)に対して<strong>特異度98.4%・感度20.7%・陽性的中率47.4%・陽性尤度比12.54</strong>を示し、陽性例の<strong>84%</strong>に急性心筋梗塞の責任病変が存在した。ただしQRS幅 ≥110 msは除外されており、感度が低いため除外ツールとしては使えない。</p>
+
+<figure id="fig16">
+<div class="fig-frame">
+<svg class="fig" viewBox="0 0 760 298" role="img" aria-labelledby="fig16t">
+<title id="fig16t">HATWスコア（Meyers 2025）の2要素の幾何学的定義とSTEMI基準陰性例での検証成績</title>
+<rect class="s-plain" x="12" y="10" width="424" height="276" rx="8"/>
+<text class="t-bold" x="24" y="34" style="font-size:13px">A. HATWスコアを構成する2指標（模式図）</text>
+<text class="t-note" x="24" y="52">QRS幅 &lt;110 ms の症例で、J点〜T波終末を定量評価</text>
+
+<line class="s-grid" x1="28" y1="164" x2="420" y2="164"/>
+<path class="o-2" d="M136 164 C158 64 232 64 292 164 Z" fill-opacity="0.35"/>
+<path class="s-line-key" d="M34 164 H68 Q78 148 88 164 H100 L108 174 L116 120 L126 192 L136 164"/>
+<path class="o-2-line" d="M136 164 C158 64 232 64 292 164 H412"/>
+
+<line class="s-line" x1="136" y1="164" x2="136" y2="206" stroke-dasharray="3 3"/>
+<line class="s-line" x1="210" y1="88" x2="210" y2="206" stroke-dasharray="3 3"/>
+<line class="s-line" x1="292" y1="164" x2="292" y2="206" stroke-dasharray="3 3"/>
+
+<text class="t-note" x="126" y="220">J点</text>
+<text class="t-note" x="196" y="220">T頂点</text>
+<text class="t-note" x="280" y="220">T終末</text>
+
+<path class="o-3-line" d="M138 196 H208"/>
+<path class="o-3-line" d="M212 196 H290"/>
+<text class="t-o3" x="150" y="188" style="font-size:12px">t1</text>
+<text class="t-o3" x="242" y="188" style="font-size:12px">t2</text>
+
+<text class="t-o2" x="166" y="134" style="font-size:12px">T波面積 (Area)</text>
+<text class="t-key" x="88" y="110" style="font-size:12px">QRS振幅</text>
+
+<rect class="s-data" x="24" y="228" width="400" height="48" rx="6"/>
+<text class="t-key" x="36" y="248" style="font-size:12px">Magnitude = Area / QRS振幅（相対的な量感）</text>
+<text class="t-key" x="36" y="266" style="font-size:12px">Symmetry = t2 / t1（t1: J→T頂点, t2: T頂点→T終末）</text>
+
+<rect class="s-plain" x="450" y="10" width="298" height="276" rx="8"/>
+<text class="t-bold" x="462" y="34" style="font-size:13px">B. STEMI基準陰性1,300例での検証成績</text>
+<text class="t-note" x="462" y="52">判定：連続2誘導の平均HATWスコア ≥ 0.7</text>
+
+<text class="t-note" x="462" y="88">特異度（急性冠閉塞 TIMI 0–1）</text>
+<rect class="s-plain" x="462" y="96" width="212" height="16" rx="4"/>
+<rect class="o-1" x="462" y="96" width="209" height="16" rx="4"/>
+<text class="t-o1" x="682" y="109" style="font-size:13px">98.4%</text>
+
+<text class="t-note" x="462" y="134">陽性例における責任病変（AMI）</text>
+<rect class="s-plain" x="462" y="142" width="212" height="16" rx="4"/>
+<rect class="o-2" x="462" y="142" width="178" height="16" rx="4"/>
+<text class="t-o2" x="682" y="155" style="font-size:13px">84%</text>
+
+<text class="t-note" x="462" y="180">陽性的中率（PPV）</text>
+<rect class="s-plain" x="462" y="188" width="212" height="16" rx="4"/>
+<rect class="o-3" x="462" y="188" width="100" height="16" rx="4"/>
+<text class="t-o3" x="682" y="201" style="font-size:13px">47.4%</text>
+
+<text class="t-note" x="462" y="226">感度（低いため単独で除外不可）</text>
+<rect class="s-plain" x="462" y="234" width="212" height="16" rx="4"/>
+<rect class="s-warn" x="462" y="234" width="44" height="16" rx="4"/>
+<text class="t-warn" x="682" y="247" style="font-size:13px">20.7%</text>
+
+<text class="t-bold" x="462" y="272" style="font-size:12px">陽性尤度比（LR+）：12.54</text>
+</svg>
+<div class="fig-legend">
+<span><i class="sw sw-o2"></i>T波面積（Magnitude要素）・AMI責任病変率</span>
+<span><i class="sw sw-o3"></i>対称性（Symmetry要素）・PPV</span>
+<span><i class="sw sw-o1"></i>特異度</span>
+<span><i class="sw sw-warn"></i>低感度（除外には使えない）</span>
+</div>
+</div>
+<figcaption>図16: HATWスコア（Meyers 2025）の2要素の幾何学的定義と、STEMI基準陰性1,300例における検証成績（模式図＋原著抄録の実数。Meyers, JACC Adv 2025. PMID: 40892623）。QRS幅110 ms以上は除外されており、感度が低いため「陽性なら強く疑う（高特異度）、陰性でも否定できない」指標として用いる。</figcaption>
+</figure>
+
+<p>もう1つ、若年者のBERと前壁LAD閉塞を切り分ける強い所見が<strong>終末QRS歪み(Terminal QRS distortion / TQRSD)</strong>である。V2またはV3誘導で<strong>S波とJ波(ノッチ/スラー)の双方が消失</strong>し、R波の下降脚が基線に戻らないままST部分へ移行する所見で、良性早期再分極171例を対象とした解析では<strong>0/171例(特異度100%、95% CI 97.8–100%)</strong>であった<span class="cite">(Lee, Am J Emerg Med 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/27658331/">PMID: 27658331</a>)</span>。</p>
+
+<figure id="fig17">
+<div class="fig-frame">
+<svg class="fig" viewBox="0 0 760 278" role="img" aria-labelledby="fig17t">
+<title id="fig17t">V2・V3誘導における良性早期再分極（BER）と終末QRS歪み（TQRSD）の3パターン比較</title>
+<rect class="s-plain" x="12" y="10" width="736" height="24" rx="4"/>
+<text class="t-label" x="24" y="27">終末QRS歪み（TQRSD）の定義：V2またはV3誘導で「S波」と「J波（ノッチ/スラー）」の両方が消失</text>
+
+<rect class="o-1" x="12" y="44" width="236" height="222" rx="8"/>
+<text class="t-o1" x="24" y="66" style="font-size:13px">① S波が明瞭に残存</text>
+<text class="t-note" x="24" y="84">TQRSD 陰性（BERに多い）</text>
+<line class="s-grid" x1="24" y1="150" x2="236" y2="150"/>
+<path class="o-1-line" d="M26 150 H66 L74 160 L84 96 L96 206 L112 138 Q144 128 168 106 Q190 128 206 150 H232"/>
+<text class="t-o1" x="80" y="224" style="font-size:12px">深いS波あり</text>
+<text class="t-note" x="24" y="246">J波がなくてもS波があれば陰性</text>
+
+<rect class="o-1" x="262" y="44" width="236" height="222" rx="8"/>
+<text class="t-o1" x="274" y="66" style="font-size:13px">② S波消失・J波が残存</text>
+<text class="t-note" x="274" y="84">TQRSD 陰性（BERで観察あり）</text>
+<line class="s-grid" x1="274" y1="150" x2="486" y2="150"/>
+<path class="o-1-line" d="M276 150 H316 L324 158 L336 90 L352 138 L358 124 L366 134 Q396 126 420 104 Q442 126 458 150 H482"/>
+<circle class="s-line-key" cx="358" cy="130" r="10" fill="none"/>
+<text class="t-key" x="348" y="114" style="font-size:12px">J波(ノッチ)</text>
+<text class="t-note" x="274" y="224">Lee 2016: BER 171例中、V2は</text>
+<text class="t-note" x="274" y="242">1例、V3は16例でS波なし（全例J波あり）</text>
+
+<rect class="s-warn" x="512" y="44" width="236" height="222" rx="8"/>
+<text class="t-warn" x="524" y="66" style="font-size:13px">③ S波・J波とも消失</text>
+<text class="t-warn" x="524" y="84" style="font-size:12px">TQRSD 陽性（BERをほぼ否定）</text>
+<line class="s-grid" x1="524" y1="158" x2="736" y2="158"/>
+<path class="s-line-warn" d="M526 158 H564 L572 166 L584 102 L600 136 C630 112 670 114 704 158 H732"/>
+<circle class="s-line-warn" cx="600" cy="136" r="10" fill="none"/>
+<text class="t-warn" x="614" y="108" style="font-size:12px">基線に戻らずSTへ</text>
+<text class="t-warn" x="524" y="224" style="font-size:12px">BER 0/171例（特異度 100%）</text>
+<text class="t-note" x="524" y="242">95% CI 97.8–100%（vs BER）</text>
+</svg>
+<div class="fig-legend">
+<span><i class="sw sw-o1"></i>TQRSD陰性（S波またはJ波が残存）</span>
+<span><i class="sw sw-warn"></i>TQRSD陽性（S波・J波ともに消失）</span>
+</div>
+</div>
+<figcaption>図17: V2・V3誘導における良性早期再分極（BER）と終末QRS歪み（TQRSD）の3パターン比較（模式図。Lee, Am J Emerg Med 2016. PMID: 27658331）。BER 171例でTQRSD陽性は0例であり、R波の下降脚が基線に戻らずST部分へ直結する所見はBERに対して極めて特異的に急性前壁LAD閉塞を示唆する。</figcaption>
+</figure>
+
+<details class="deep">
+<summary>研究の詳細: Koechlin 2023・Surawicz 2002・Meyers 2025・Lee 2016 と V2正常上限・4変数式の注意点</summary>
+<div class="deep-body">
+<p><strong>Koechlin 2023（PMID: 36774205）</strong>: 胸痛で救急受診した2,457例(MI 445例[18%])の多施設前向き研究。多くの誘導でT波振幅95パーセンタイル超の尤度比は1付近または95% CIが1をまたいだ。例外はIII(LR+ 3.8、95% CI 2.7–5.3)、aVR(LR+ 4.3、3.1–6.0)、V1(LR+ 2.0、1.4–2.9)で、これらは本来T波が陰転する誘導での「陽転化」を反映している<span class="cite">(Koechlin, Ann Emerg Med 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36774205/">PMID: 36774205</a>)</span>。</p>
+<p><strong>Surawicz 2002（PMID: 12446073）</strong>: 正常心電図(男性529例・女性544例、5〜96歳)で、男性型早期再分極(J点 ≥0.1 mVかつST角度 ≥20°)は17〜24歳男性で91%に達し高齢で14%へ低下。女性型(J点 &lt;0.1 mV)は全年齢で約80%。別日・異なる心拍数での再記録493例中<strong>95%</strong>でパターンが不変であった<span class="cite">(Surawicz, J Am Coll Cardiol 2002. <a href="https://pubmed.ncbi.nlm.nih.gov/12446073/">PMID: 12446073</a>)</span>。</p>
+<p><strong>Meyers 2025（PMID: 40892623）</strong>: 3,274例中618例除外、導出1,261例・検証1,395例。除外基準は造影前ECG欠如、QRS幅 ≥110 ms、造影なしトロポニン上昇。若年健常者に特化した検証ではなく、後ろ向き研究であるため前向き外部検証が必要である(PubMed XMLのDOI誤登録あり、実DOIは <code>10.1016/j.jacadv.2025.102120</code>)<span class="cite">(Meyers, JACC Adv 2025. <a href="https://pubmed.ncbi.nlm.nih.gov/40892623/">PMID: 40892623</a>)</span>。</p>
+<p><strong>Lee 2016（PMID: 27658331）</strong>: BER 171例中、V2でS波欠如は1例のみ(0.5 mmのJ波あり)、V3でS波欠如は16例(全例にJ波あり)で、TQRSD陽性は0例であった<span class="cite">(Lee, Am J Emerg Med 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/27658331/">PMID: 27658331</a>)</span>。</p>
+<p><strong>参考値とSmith 4変数式のピットフォール</strong>: AHA/ACCF/HRS科学声明(2009年)におけるV2誘導T波振幅の正常上限報告値(10 mm/mV換算)は成人男性10〜14 mm、18〜29歳男性最大16 mm、成人女性7〜10 mmとされる(原著表の実セル未照合のため参考値扱い)。また第7.2節のSmith/Driver 4変数式(<code>≥18.2</code>)は「V2〜V3に1 mm以上のST上昇がある症例」で導出されているため、ST上昇をほとんど伴わない純粋なHATW単独期(<code>STE60V3 ≈ 0</code>)に当てはめると偽陰性になりうる点に注意する<span class="cite">(Driver, J Electrocardiol 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/28460689/">PMID: 28460689</a>)</span>。</p>
+</div>
+</details>
+<p><strong>若年者のV2〜V4に大きなT波を認めたときの現場での確認順（臨床的推論）</strong>: ①QRS振幅に見合ったT波か、②幅広く対称的でないか、③ST〜T波が不自然に膨らんでいないか、④R波減高やTQRSD(S波・J波とも消失)がないか、⑤下壁誘導などに対側性ST低下がないか、⑥過去心電図(日本では職域・学校健診心電図も有用)と差がないか、⑦電極を貼ったまま10〜15分後に再検して変化しないか。虚血性胸痛が持続していれば、トロポニン上昇を待たずに経時ECG・ベッドサイド心エコー(新規RWMA)・緊急循環器評価を行う<span class="cite">(Writing Committee, J Am Coll Cardiol 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/36241466/">PMID: 36241466</a>)</span>。若年者ではプラーク破綻だけでなく、冠攣縮性狭心症や特発性冠動脈解離も一過性HATWの原因になりうる。</p>
 </section>
 
 <section id="ch4" aria-labelledby="ch4-h">
@@ -2058,6 +2257,9 @@ details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
 <li><span class="tag tag-data">図12</span><span>Web実画像：Moak, Turk J Emerg Med 2024. PMID: 39564439 Fig. 15、CC BY-NC-SA 4.0、改変なし。</span></li>
 <li><span class="tag tag-data">図13</span><span>SVG模式図（Rao, Circulation 2025. PMID: 40014670、Kimura, Circ J 2019. PMID: 30930428 を参考に作成）。</span></li>
 <li><span class="tag tag-data">図14</span><span>SVG概念図（臨床的推論に基づき作成）。</span></li>
+<li><span class="tag tag-data">図15</span><span>SVG模式図（Mills, J Am Coll Cardiol 2026. PMID: 42663357、Meyers, JACC Adv 2025. PMID: 40892623 を参考に作成）。</span></li>
+<li><span class="tag tag-data">図16</span><span>SVG模式図＋実数グラフ（Meyers, JACC Adv 2025. PMID: 40892623 を参考に作成）。</span></li>
+<li><span class="tag tag-data">図17</span><span>SVG模式図（Lee, Am J Emerg Med 2016. PMID: 27658331 を参考に作成）。</span></li>
 </ul>
 </section>
 
@@ -2112,6 +2314,11 @@ details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
 <li id="ref45"><div class="ref-bib">Driver BE et al. A new 4-variable formula to differentiate normal variant ST segment elevation in V2-V4 (early repolarization) from subtle left anterior descending coronary occlusion - Adding QRS amplitude of V2 improves the model. <i>J Electrocardiol</i>. 2017. DOI: <a href="https://doi.org/10.1016/j.jelectrocard.2017.04.005">10.1016/j.jelectrocard.2017.04.005</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/28460689/">28460689</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>後ろ向き導出研究（微細LAD閉塞143例 vs 正常亜型171例）</dd><dt>概略</dt><dd>3変数式にQRSV2を加えた4変数式(≥18.2)でAUC 0.9686、感度88.8%、特異度94.7%、陽性尤度比16.9、陰性尤度比0.12を得た(外部検証要)。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> <a href="#final">訂正過程</a>・<a href="#unv2">検証未完了項目</a>を参照。</dd></dl></li>
 <li id="ref46"><div class="ref-bib">Vutthikraivit W et al. Worldwide Prevalence of Brugada Syndrome: A Systematic Review and Meta-Analysis. <i>Acta Cardiol Sin</i>. 2018. DOI: <a href="https://doi.org/10.6515/ACS.201805_34(3).20180302B">10.6515/ACS.201805_34(3).20180302B</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/29844648/">29844648</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>システマティックレビュー・メタ解析（28研究、369,068例）</dd><dt>概略</dt><dd>Type 1 Brugadaの世界統合有病率は0.5/1,000、東南アジアは1.8/1,000、アジア人は白人の9倍・ヒスパニックの36倍。Type 2/3は世界6.1/1,000・東南アジア35.5/1,000。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> <a href="#final">訂正過程</a>を参照。</dd></dl></li>
 <li id="ref47"><div class="ref-bib">Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. <i>Eur Heart J</i>. 2023. DOI: <a href="https://doi.org/10.1093/eurheartj/ehad191">10.1093/eurheartj/ehad191</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/37622654/">37622654</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>診療ガイドライン（欧州心臓病学会2023年）</dd><dt>概略</dt><dd>急性冠症候群における反復心電図、追加誘導、MINOCAの鑑別評価を推奨。</dd><dt>照合</dt><dd><span class="tag st-full">全文照合済み</span> Drive内PDF原文と一致。</dd></dl></li>
+<li id="ref48"><div class="ref-bib">Meyers HP et al. Hyperacute T Waves Are Specific for Occlusion Myocardial Infarction, Even Without Diagnostic ST-Segment Elevation. <i>JACC Adv</i>. 2025. DOI: <a href="https://doi.org/10.1016/j.jacadv.2025.102120">10.1016/j.jacadv.2025.102120</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/40892623/">40892623</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>多施設後ろ向き導出・検証研究（5 PCI施設、導出1,261例・検証1,395例）</dd><dt>概略</dt><dd>T波面積/QRS振幅(Magnitude)とT頂点〜終末/J〜T頂点時間(Symmetry)の2指標からなるHATWスコアを開発。STEMI基準陰性1,300例で連続2誘導平均≥0.7は特異度98.4%・感度20.7%・PPV 47.4%・LR+ 12.54、陽性例の84%にAMI責任病変あり。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> 本文の数値と一致（PubMed XMLのDOI誤登録あり、実DOIは 10.1016/j.jacadv.2025.102120）。</dd></dl></li>
+<li id="ref49"><div class="ref-bib">Koechlin L et al. Hyperacute T Wave in the Early Diagnosis of Acute Myocardial Infarction. <i>Ann Emerg Med</i>. 2023. DOI: <a href="https://doi.org/10.1016/j.annemergmed.2022.12.003">10.1016/j.annemergmed.2022.12.003</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/36774205/">36774205</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>多施設前向き診断精度研究（2,457例、心筋梗塞445例[18%]）</dd><dt>概略</dt><dd>多くの誘導でT波振幅95パーセンタイル超はMI診断に有用でなかった。例外のIII(LR+ 3.8)・aVR(4.3)・V1(2.0)は通常陰性T波の誘導での陽転を反映する。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> 本文の数値と一致。</dd></dl></li>
+<li id="ref50"><div class="ref-bib">Surawicz B et al. Prevalence of male and female patterns of early ventricular repolarization in the normal ECG of males and females from childhood to old age. <i>J Am Coll Cardiol</i>. 2002. DOI: <a href="https://doi.org/10.1016/s0735-1097(02)02492-0">10.1016/s0735-1097(02)02492-0</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/12446073/">12446073</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>横断・縦断観察研究（正常心電図：男性529例・女性544例、5〜96歳）</dd><dt>概略</dt><dd>V1〜V4のJ点≥0.1 mVかつST角度≥20度の男性型早期再分極は17〜24歳男性で91%に達し、別日・心拍数変化時でも95%でパターンが保持された(493例)。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> 本文の数値と一致。</dd></dl></li>
+<li id="ref51"><div class="ref-bib">Lee DH et al. Terminal QRS distortion is present in anterior myocardial infarction but absent in early repolarization. <i>Am J Emerg Med</i>. 2016. DOI: <a href="https://doi.org/10.1016/j.ajem.2016.08.053">10.1016/j.ajem.2016.08.053</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/27658331/">27658331</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>後ろ向き観察研究（良性早期再分極171例）</dd><dt>概略</dt><dd>V2またはV3におけるS波とJ波の双方消失(TQRSD)はBER 171例中0例で、前壁LAD閉塞 vs BERの鑑別で特異度100%(95% CI 97.8–100%)を示した。</dd><dt>照合</dt><dd><span class="tag st-abs">抄録で照合</span> 本文の数値と一致。</dd></dl></li>
+<li id="ref52"><div class="ref-bib">Smith SW et al. Hyperacute T-waves Can Be a Useful Sign of Occlusion Myocardial Infarction if Appropriately Defined. <i>Ann Emerg Med</i>. 2023. DOI: <a href="https://doi.org/10.1016/j.annemergmed.2023.01.011">10.1016/j.annemergmed.2023.01.011</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/36872197/">36872197</a></div><dl class="ref-sum"><dt>研究デザイン</dt><dd>総説・論評（Editorial / Commentary）</dd><dt>概略</dt><dd>HATWを単なる振幅増大ではなく、QRSに対する相対的な大きさと対称性で適切に定義すべきことを論じた。</dd><dt>照合</dt><dd><span class="tag st-abs">書誌確認</span> PubMedで実在確認（抄録なし）。</dd></dl></li>
 </ol>
 </section>
 
@@ -2360,6 +2567,55 @@ details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
       ],
       "priority": "supplementary",
       "role": "organize",
+      "status": "reviewed",
+      "series": null,
+      "series_order": null
+    },
+    {
+      "figure_id": "FIG-014",
+      "chapter": "第3章",
+      "position": "3.4の直後",
+      "learning_objective": "同じ高さのT波でもQRSとの釣り合い・面積（Bulk）・対称性で正常高T波・HATW・高K血症を見分けさせる",
+      "type": "正常と病的状態の左右比較図",
+      "conclusion": "T波の絶対的な高さではなくQRSとの釣り合い・面積・対称性・ST移行で鑑別する",
+      "sources": [
+        "Mills, J Am Coll Cardiol 2026. PMID: 42663357",
+        "Meyers, JACC Adv 2025. PMID: 40892623"
+      ],
+      "priority": "essential",
+      "role": "understand",
+      "status": "reviewed",
+      "series": null,
+      "series_order": null
+    },
+    {
+      "figure_id": "FIG-015",
+      "chapter": "第3章",
+      "position": "3.4のHATWスコア解説直後",
+      "learning_objective": "HATWスコア（Meyers 2025）の2要素（Magnitude・Symmetry）と高特異度・低感度の特性を視覚的に理解させる",
+      "type": "正常と病的状態の左右比較図",
+      "conclusion": "HATWスコアは陽性なら急性冠閉塞を強く疑うが感度が低いため除外には使えない",
+      "sources": [
+        "Meyers, JACC Adv 2025. PMID: 40892623"
+      ],
+      "priority": "essential",
+      "role": "understand",
+      "status": "reviewed",
+      "series": null,
+      "series_order": null
+    },
+    {
+      "figure_id": "FIG-016",
+      "chapter": "第3章",
+      "position": "3.4のTQRSD解説直後",
+      "learning_objective": "V2・V3におけるS波とJ波の有無によるTQRSD判定でBERと前壁LAD閉塞を切り分けさせる",
+      "type": "正常と病的状態の左右比較図",
+      "conclusion": "S波とJ波が双方消失したTQRSDはBER 171例中0例であり急性前壁LAD閉塞を極めて強く示唆する",
+      "sources": [
+        "Lee, Am J Emerg Med 2016. PMID: 27658331"
+      ],
+      "priority": "essential",
+      "role": "understand",
       "status": "reviewed",
       "series": null,
       "series_order": null
