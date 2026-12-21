@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dads" data-color-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ST上昇とそのミミック：インタラクティブ臨床鑑別ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  /* 表示設定の早期適用（描画前に実行し、ちらつきを防ぐ） */
+  (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('dwk-display') || '{}');
+      if (['dads', 'academic', 'material', 'material-blue', 'material-neutral'].includes(s.theme)) document.documentElement.dataset.theme = s.theme;
+      if (['auto', 'light', 'dark'].includes(s.mode)) document.documentElement.dataset.colorMode = s.mode;
+    } catch (e) { /* 保存領域が使えない環境では初期値のまま */ }
+  })();
+</script>
+<script>
+  /* claude.ai のビューアが <html data-theme> に light / dark を書き込んだ場合は外観モードとして受け取り、配色は保存値(既定は DADS)に戻す。変更しない */
+  (() => {
+    const r = document.documentElement, THEMES = ['dads', 'academic', 'material', 'material-blue', 'material-neutral'];
+    const fix = () => {
+      const t = r.dataset.theme;
+      if (t !== 'light' && t !== 'dark') return;
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('dwk-display') || '{}'); } catch (e) { /* 保存領域なし */ }
+      if (!['auto', 'light', 'dark'].includes(s.mode)) r.dataset.colorMode = t;
+      r.dataset.theme = THEMES.includes(s.theme) ? s.theme : 'dads';
+    };
+    fix();
+    new MutationObserver(fix).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
+</script>
+<style>
+/* ===== design-tokens.css(accessible-ui-design-system から展開。変更しない) ===== */
+/* ==========================================================================
+   Unified Design Tokens (DADS / Academic CUD / Material Presets)
+   - Zero pure #000000 body text (uses high-contrast charcoal/ink instead)
+   - All text/background token pairs verified >= 4.5:1 (WCAG AA)
+   - UI boundaries >= 3:1 (WCAG 1.4.11) + forced-colors fallbacks
+   - Logical sizing & clamp() fluid scale (max <= 2.5x min for 200% zoom)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Font stacks: thick uniform sans-serif preferred for legibility */
+  --font-sans: "BIZ UDPGothic", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, -apple-system, sans-serif;
+  --font-rounded: "M PLUS Rounded 1c", "Rounded M+ 1c", "BIZ UDPGothic", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Fluid typography (max <= 2.5 * min to preserve 200% browser zoom) */
+  --text-display: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --text-h1: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  --text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --text-h3: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-sm: 0.9375rem;
+  --text-xs: 0.875rem;
+
+  /* Unitless line heights */
+  --leading-tight: 1.25;
+  --leading-slide: 1.3;
+  --leading-body: 1.6;
+
+  /* Spacing scale (8px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Geometry */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+
+  /* Default Preset: デジタル庁デザインシステム (DADS)
+     Source: @digital-go-jp/design-tokens 2.1.0（MIT, © デジタル庁）. Every value below is a DADS token. */
+  --bg-page: #FFFFFF;           /* neutral-white */
+  --bg-surface: #F2F2F2;        /* neutral-solid-gray-50 */
+  --bg-surface-alt: #E8F1FE;    /* key-50 (primitive-blue-50); key-900 text 9.75:1 */
+  --text-primary: #1A1A1A;      /* neutral-solid-gray-900, 17.40:1 */
+  --text-muted: #666666;        /* neutral-solid-gray-600, 5.74:1 (5.13:1 on gray-50) */
+  --accent-primary: #0017C1;    /* key-900 (primitive-blue-900), 11.10:1 */
+  --accent-primary-hover: #00118F; /* key-1000 */
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #AC3E00;  /* primitive-orange-900, 6.10:1 (5.40:1 on orange-50). semantic warning-orange-2 (#C74700) is 4.29:1 on orange-50, so one step darker */
+  --accent-tertiary: #8B008B;   /* primitive-magenta-900, 8.50:1 */
+  --highlight-bg: #FFEEE2;      /* primitive-orange-50 */
+  --highlight-badge-warm: #FFC199; /* primitive-orange-200, with gray-900 text 11.06:1 */
+  --highlight-badge-cool: #C5D7FB; /* primitive-blue-200, with gray-900 text 12.01:1 */
+  --border-ui: #767676;         /* neutral-solid-gray-536, 4.54:1 */
+  --border-subtle: #CCCCCC;     /* neutral-solid-gray-200, decorative only */
+  --border-slide: #767676;      /* neutral-solid-gray-536 */
+  --focus-ring: #000000;        /* DADS focus: black outline … */
+  --focus-halo: #FFD43D;        /* … with primitive-yellow-300 shadow */
+
+  /* Japanese measure: 1 full-width glyph ~ 2ch, so cap prose with em */
+  --measure-ja: 40em;
+  --measure-ja-slide: 28em;
+}
+
+/* Preset: Academic CUD
+   Source: カラーユニバーサルデザイン推奨配色セット ver.4（画面用RGB）
+   制作：カラーユニバーサルデザイン推奨配色セット制作委員会（CUDO / 東京大学 伊藤啓 ほか）
+   - Color-coding tokens use set colors exactly. Text neutrals are NOT part of the set
+     (the set has no text gray that reaches 4.5:1), so ink/muted follow 記事⑤ (#212529) and DADS-style gray.
+   - Two tints are derived (marked "derived"): pure set colors failed 4.5:1 for accent text on them. */
+[data-theme="academic"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;           /* CUD 白 */
+  --bg-surface: #F4F4F5;        /* derived: CUD 明るいグレー #C8C8CB を白で80%薄めた色 */
+  --bg-surface-alt: #DFF2FF;    /* derived: CUD 明るい空色 #BFE4FF を白で50%薄めた色（#005AFF 文字 4.68:1） */
+  --text-primary: #212529;      /* non-CUD ink, 15.43:1 (純黒を避ける: 記事⑤) */
+  --text-muted: #4B5563;        /* non-CUD, 7.56:1 */
+  --accent-primary: #005AFF;    /* CUD 青, 5.38:1 */
+  --accent-primary-hover: #804000; /* CUD 茶（ホバー時は色相も変えて色以外の手がかりと併用） */
+  --accent-on-primary: #FFFFFF; /* 5.38:1 on #005AFF */
+  --accent-secondary: #804000;  /* CUD 茶, 7.92:1（注意・警告の文字と枠） */
+  --accent-tertiary: #990099;   /* CUD 紫, 7.46:1 */
+  --highlight-bg: #FFCA80;      /* CUD ベージュ（#212529 10.29:1 / #804000 5.29:1） */
+  --highlight-badge-warm: #F6AA00; /* CUD オレンジ, with #212529 text 7.84:1 */
+  --highlight-badge-cool: #4DC4FF; /* CUD 空色, with #212529 text 7.83:1 */
+  --border-ui: #84919E;         /* CUD グレー, 3.22:1 (UI >= 3:1) */
+  --border-subtle: #C8C8CB;     /* CUD 明るいグレー, decorative */
+  --border-slide: #84919E;      /* CUD グレー, 3.22:1 */
+  --focus-ring: #005AFF;        /* CUD 青 */
+}
+
+/* Preset: Material Design 3（ティール）
+   Source: @material/material-color-utilities 0.4.0（Material Theme Builder と同じ配色エンジン）,
+   seed #006A6A, SchemeTonalSpot（Theme Builder 既定）, contrast 0.（ベースライン紫 #6750A4 から変更）
+   Role mapping: surfaceContainerLowest→bg-page, surfaceContainerLow→bg-surface, primaryContainer→bg-surface-alt,
+   onSurface→text-primary, onSurfaceVariant→text-muted, tertiary→accent-secondary, secondary→accent-tertiary,
+   tertiaryContainer→highlight-bg, outline→border-ui, outlineVariant→border-subtle. */
+[data-theme="material"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;           /* surfaceContainerLowest */
+  --bg-surface: #EFF5F4;        /* surfaceContainerLow */
+  --bg-surface-alt: #9CF1F0;    /* primaryContainer（primary 文字 4.97:1） */
+  --text-primary: #161D1D;      /* onSurface, 17.11:1 */
+  --text-muted: #3F4948;        /* onSurfaceVariant, 9.30:1 */
+  --accent-primary: #006A6A;    /* primary, 6.42:1 */
+  --accent-primary-hover: #004F4F; /* onPrimaryContainer */
+  --accent-on-primary: #FFFFFF; /* onPrimary, 6.42:1 */
+  --accent-secondary: #4B607C;  /* tertiary（青灰）, 6.44:1 */
+  --accent-tertiary: #4A6363;   /* secondary, 6.45:1 */
+  --highlight-bg: #D3E4FF;      /* tertiaryContainer（onSurface 13.29:1 / tertiary 5.00:1） */
+  --highlight-badge-warm: #D3E4FF; /* tertiaryContainer（この配色では青系） */
+  --highlight-badge-cool: #CCE8E7; /* secondaryContainer */
+  --border-ui: #6F7979;         /* outline, 4.48:1 */
+  --border-subtle: #BEC9C8;     /* outlineVariant, decorative */
+  --border-slide: #6F7979;      /* outline */
+  --focus-ring: #006A6A;        /* primary */
+}
+
+/* Preset: Material Design 3（Google ブルー）
+   Source: @material/material-color-utilities 0.4.0, seed #0B57D0（Google ブルー）, SchemeTonalSpot, contrast 0.
+   Role mapping is the same as the teal preset. */
+[data-theme="material-blue"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F4F3FA;
+  --bg-surface-alt: #DAE2FF;
+  --text-primary: #1A1B21;
+  --text-muted: #45464F;
+  --accent-primary: #495D92;
+  --accent-primary-hover: #304578;
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #735471;
+  --accent-tertiary: #585E71;
+  --highlight-bg: #FED7F9;
+  --highlight-badge-warm: #FED7F9;
+  --highlight-badge-cool: #DCE2F9;
+  --border-ui: #757780;
+  --border-subtle: #C5C6D0;
+  --border-slide: #757780;
+  --focus-ring: #495D92;
+}
+
+/* Preset: Material Design 3（ブルー・ニュートラル）
+   Source: @material/material-color-utilities 0.4.0, seed #0B57D0（Google ブルー）, SchemeNeutral, contrast 0.
+   Role mapping is the same as the teal preset. */
+[data-theme="material-neutral"] {
+  --focus-halo: transparent;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F6F3F4;
+  --bg-surface-alt: #DFE2F2;
+  --text-primary: #1B1B1D;
+  --text-muted: #474648;
+  --accent-primary: #5A5E6C;
+  --accent-primary-hover: #434654;
+  --accent-on-primary: #FFFFFF;
+  --accent-secondary: #585E71;
+  --accent-tertiary: #5C5E67;
+  --highlight-bg: #DCE2F9;
+  --highlight-badge-warm: #DCE2F9;
+  --highlight-badge-cool: #E1E2EC;
+  --border-ui: #787678;
+  --border-subtle: #C8C6C7;
+  --border-slide: #787678;
+  --focus-ring: #5A5E6C;
+}
+
+
+/* Dark mode support (explicit toggle or OS preference when opted in) */
+[data-color-mode="dark"] {
+  color-scheme: dark;
+  --bg-page: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-surface-alt: #172554;
+  --text-primary: #F8FAFC;      /* 17.06:1 on #0F172A */
+  --text-muted: #CBD5E1;
+  --accent-primary: #4B9DFF;    /* 6.26:1 on #1A1A1C */
+  --accent-primary-hover: #7DD3FC;
+  --accent-on-primary: #0F172A;
+  --accent-secondary: #FFC469;  /* 11.05:1 on #1A1A1C */
+  --accent-tertiary: #F472B6;
+  --highlight-bg: #1E293B;
+  --border-ui: #94A3B8;
+  --border-subtle: #334155;
+  --border-slide: #94A3B8;      /* 6.96:1 on #0F172A */
+  --focus-ring: #FFC469;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-mode="auto"] {
+    color-scheme: dark;
+    --bg-page: #0F172A;
+    --bg-surface: #1E293B;
+    --bg-surface-alt: #172554;
+    --text-primary: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --accent-primary: #4B9DFF;
+    --accent-primary-hover: #7DD3FC;
+    --accent-on-primary: #0F172A;
+    --accent-secondary: #FFC469;
+    --accent-tertiary: #F472B6;
+    --highlight-bg: #1E293B;
+    --border-ui: #94A3B8;
+    --border-subtle: #334155;
+    --border-slide: #94A3B8;
+    --focus-ring: #FFC469;
+  }
+}
+
+/* DADS dark: DADS publishes no dark scheme. Values are DADS primitives; the role mapping is this kit's own. */
+[data-theme="dads"][data-color-mode="dark"],
+:root:not([data-theme])[data-color-mode="dark"] {
+  --bg-page: #1A1A1A; --bg-surface: #333333; --bg-surface-alt: #000071;   /* gray-900 / gray-800 / blue-1100 */
+  --text-primary: #FFFFFF; --text-muted: #CCCCCC;                          /* white 17.40:1 / gray-200 10.84:1 */
+  --accent-primary: #9DB7F9; --accent-primary-hover: #C5D7FB; --accent-on-primary: #1A1A1A; /* blue-300 8.76:1 */
+  --accent-secondary: #FFA66D; --accent-tertiary: #FF8EFF;                 /* orange-300 9.06:1 / magenta-300 8.76:1 */
+  --highlight-bg: #333333; --highlight-badge-warm: #FFA66D; --highlight-badge-cool: #9DB7F9;
+  --border-ui: #949494; --border-subtle: #4D4D4D; --border-slide: #949494; /* gray-420 5.74:1 / gray-700 */
+  --focus-ring: #FFD43D; --focus-halo: transparent;                        /* yellow-300 12.21:1 */
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="dads"][data-color-mode="auto"],
+  :root:not([data-theme])[data-color-mode="auto"] {
+    --bg-page: #1A1A1A; --bg-surface: #333333; --bg-surface-alt: #000071;
+    --text-primary: #FFFFFF; --text-muted: #CCCCCC;
+    --accent-primary: #9DB7F9; --accent-primary-hover: #C5D7FB; --accent-on-primary: #1A1A1A;
+    --accent-secondary: #FFA66D; --accent-tertiary: #FF8EFF;
+    --highlight-bg: #333333; --highlight-badge-warm: #FFA66D; --highlight-badge-cool: #9DB7F9;
+    --border-ui: #949494; --border-subtle: #4D4D4D; --border-slide: #949494;
+    --focus-ring: #FFD43D; --focus-halo: transparent;
+  }
+}
+
+/* Theme-specific dark values (more specific than the shared dark block) */
+[data-theme="academic"][data-color-mode="dark"] {
+  --accent-primary: #4DC4FF;    /* CUD 空色, 9.06:1 on #0F172A */
+  --accent-primary-hover: #F6AA00;
+  --accent-on-primary: #0F172A; /* 9.06:1 on #4DC4FF */
+  --accent-secondary: #F6AA00;  /* CUD オレンジ, 9.07:1 */
+  --accent-tertiary: #C9ACE6;   /* CUD 明るい紫, 8.95:1 */
+  --highlight-badge-warm: #F6AA00;
+  --highlight-badge-cool: #4DC4FF;
+  --border-ui: #84919E;         /* CUD グレー, 5.55:1 */
+  --border-slide: #84919E;
+  --focus-ring: #4DC4FF;
+}
+[data-theme="material"][data-color-mode="dark"] {
+  --bg-page: #0E1514; --bg-surface: #1A2121; --bg-surface-alt: #004F4F;
+  --text-primary: #DDE4E3; --text-muted: #BEC9C8;
+  --accent-primary: #80D5D4; --accent-primary-hover: #9CF1F0; --accent-on-primary: #003737;
+  --accent-secondary: #B3C8E8; --accent-tertiary: #B0CCCB;
+  --highlight-bg: #334863; --highlight-badge-warm: #334863; --highlight-badge-cool: #324B4B;
+  --border-ui: #889392; --border-subtle: #3F4948; --border-slide: #889392; --focus-ring: #80D5D4;
+}
+[data-theme="material-blue"][data-color-mode="dark"] {
+  --bg-page: #121318;
+  --bg-surface: #1E1F25;
+  --bg-surface-alt: #304578;
+  --text-primary: #E2E2E9;
+  --text-muted: #C5C6D0;
+  --accent-primary: #B2C5FF;
+  --accent-primary-hover: #DAE2FF;
+  --accent-on-primary: #172E60;
+  --accent-secondary: #E1BBDD;
+  --accent-tertiary: #C0C6DD;
+  --highlight-bg: #5A3D59;
+  --highlight-badge-warm: #5A3D59;
+  --highlight-badge-cool: #404659;
+  --border-ui: #8F909A;
+  --border-subtle: #45464F;
+  --border-slide: #8F909A;
+  --focus-ring: #B2C5FF;
+}
+[data-theme="material-neutral"][data-color-mode="dark"] {
+  --bg-page: #131315;
+  --bg-surface: #201F21;
+  --bg-surface-alt: #434654;
+  --text-primary: #E5E2E3;
+  --text-muted: #C8C6C7;
+  --accent-primary: #C3C6D6;
+  --accent-primary-hover: #DFE2F2;
+  --accent-on-primary: #2C303D;
+  --accent-secondary: #C0C6DD;
+  --accent-tertiary: #C5C6D0;
+  --highlight-bg: #404659;
+  --highlight-badge-warm: #404659;
+  --highlight-badge-cool: #45464F;
+  --border-ui: #929092;
+  --border-subtle: #474648;
+  --border-slide: #929092;
+  --focus-ring: #C3C6D6;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="academic"][data-color-mode="auto"] {
+    --accent-primary: #4DC4FF; --accent-primary-hover: #F6AA00; --accent-on-primary: #0F172A;
+    --accent-secondary: #F6AA00; --accent-tertiary: #C9ACE6;
+    --highlight-badge-warm: #F6AA00; --highlight-badge-cool: #4DC4FF;
+    --border-ui: #84919E; --border-slide: #84919E; --focus-ring: #4DC4FF;
+  }
+  [data-theme="material"][data-color-mode="auto"] {
+    --bg-page: #0E1514; --bg-surface: #1A2121; --bg-surface-alt: #004F4F;
+    --text-primary: #DDE4E3; --text-muted: #BEC9C8;
+    --accent-primary: #80D5D4; --accent-primary-hover: #9CF1F0; --accent-on-primary: #003737;
+    --accent-secondary: #B3C8E8; --accent-tertiary: #B0CCCB;
+    --highlight-bg: #334863; --highlight-badge-warm: #334863; --highlight-badge-cool: #324B4B;
+    --border-ui: #889392; --border-subtle: #3F4948; --border-slide: #889392; --focus-ring: #80D5D4;
+  }
+  [data-theme="material-blue"][data-color-mode="auto"] {
+    --bg-page: #121318;
+    --bg-surface: #1E1F25;
+    --bg-surface-alt: #304578;
+    --text-primary: #E2E2E9;
+    --text-muted: #C5C6D0;
+    --accent-primary: #B2C5FF;
+    --accent-primary-hover: #DAE2FF;
+    --accent-on-primary: #172E60;
+    --accent-secondary: #E1BBDD;
+    --accent-tertiary: #C0C6DD;
+    --highlight-bg: #5A3D59;
+    --highlight-badge-warm: #5A3D59;
+    --highlight-badge-cool: #404659;
+    --border-ui: #8F909A;
+    --border-subtle: #45464F;
+    --border-slide: #8F909A;
+    --focus-ring: #B2C5FF;
+  }
+  [data-theme="material-neutral"][data-color-mode="auto"] {
+    --bg-page: #131315;
+    --bg-surface: #201F21;
+    --bg-surface-alt: #434654;
+    --text-primary: #E5E2E3;
+    --text-muted: #C8C6C7;
+    --accent-primary: #C3C6D6;
+    --accent-primary-hover: #DFE2F2;
+    --accent-on-primary: #2C303D;
+    --accent-secondary: #C0C6DD;
+    --accent-tertiary: #C5C6D0;
+    --highlight-bg: #404659;
+    --highlight-badge-warm: #404659;
+    --highlight-badge-cool: #45464F;
+    --border-ui: #929092;
+    --border-subtle: #474648;
+    --border-slide: #929092;
+    --focus-ring: #C3C6D6;
+  }
+}
+
+/* CUD 推奨配色セット ver.4（画面用）全20色 — charts and color-coding in any preset.
+   制作：カラーユニバーサルデザイン推奨配色セット制作委員会 */
+:root {
+  --cud-red: #FF4B00; --cud-yellow: #FFF100; --cud-green: #03AF7A; --cud-blue: #005AFF;
+  --cud-sky: #4DC4FF; --cud-pink: #FF8082; --cud-orange: #F6AA00; --cud-purple: #990099; --cud-brown: #804000;
+  --cud-light-pink: #FFCABF; --cud-cream: #FFFF80; --cud-light-yellow-green: #D8F255; --cud-light-sky: #BFE4FF;
+  --cud-beige: #FFCA80; --cud-light-green: #77D9A8; --cud-light-purple: #C9ACE6;
+  --cud-white: #FFFFFF; --cud-light-gray: #C8C8CB; --cud-gray: #84919E; --cud-black: #000000;
+}
+
+/* Forced Colors Mode (Windows High Contrast) fallbacks */
+@media (forced-colors: active) {
+  :root {
+    --bg-page: Canvas;
+    --bg-surface: Canvas;
+    --bg-surface-alt: Canvas;
+    --text-primary: CanvasText;
+    --text-muted: GrayText;
+    --accent-primary: LinkText;
+    --accent-secondary: Highlight;
+    --border-ui: CanvasText;
+    --border-subtle: CanvasText;
+    --border-slide: CanvasText;
+    --focus-ring: Highlight;
+  }
+}
+
+/* Typography wrapping utilities (scoped, never on *) */
+.balance-heading {
+  text-wrap: balance;
+}
+
+.pretty-copy {
+  text-wrap: pretty;
+}
+
+/* Japanese: keep headings from breaking mid-phrase (Chromium; ignored elsewhere) */
+:where(h1, h2, h3, h4, th, figcaption):lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* Accessible focus indicator */
+:where(a:any-link, button, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Visually hidden utility (accessible to screen readers) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ===== 医学レポートの部品(medical-narrative-report / medical-visual-report 共通) =====
+   色はすべて上のトークン(var(--…))で書く。16進の色を直接書かない。
+   約束事: 実線 = データ・一次資料、破線 = 臨床的推論・未検証、注意色(--accent-secondary)= 優先度: 高・未検証・注意だけ。 */
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+}
+a { color: var(--accent-primary); text-underline-offset: 0.18em; }
+a:hover { color: var(--accent-primary-hover); }
+h1, h2, h3, h4, figcaption, caption { word-break: auto-phrase; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+p { margin: 0; }
+:where(a:any-link, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 6px var(--focus-halo, transparent); }
+.ic { inline-size: 1.15em; block-size: 1.15em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--text-muted); }
+.small { font-size: var(--text-sm); }
+
+.skip-link { position: absolute; inset-inline-start: 1rem; inset-block-start: -4rem; z-index: 30; padding: 0.5rem 1rem; background: var(--bg-page); color: var(--text-primary); border: 2px solid var(--border-ui); border-radius: var(--radius-sm); font-weight: 700; }
+.skip-link:focus { inset-block-start: 1rem; }
+
+/* ヘッダー(左: 表示ラベル、右: 表示設定) */
+.site-header { background: var(--bg-surface); border-block-end: 2px solid var(--border-subtle); padding: 0.75rem 1.25rem; }
+.header-inner { max-inline-size: 74rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-sm); font-weight: 700; color: var(--accent-primary); letter-spacing: 0.04em; }
+
+/* 本体: PC は左に目次と凡例、右に本文 */
+.layout-shell { max-inline-size: 74rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 1.5rem) 4rem; display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.toc-nav { position: sticky; inset-block-start: 1.5rem; max-block-size: calc(100dvh - 3rem); overflow-y: auto; display: grid; gap: 1.25rem; padding: 1rem; background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); }
+.toc-heading { margin: 0 0 0.5rem; font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
+.toc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; font-size: var(--text-xs); }
+.toc-list a { display: grid; grid-template-columns: 1.75em minmax(0, 1fr); gap: 0.25rem; align-items: center; min-block-size: 2.25rem; padding: 0.375rem 0.5rem; border-radius: var(--radius-sm); color: var(--text-primary); text-decoration: none; font-weight: 700; }
+.toc-list a span:first-child { color: var(--text-muted); }
+.toc-list a:hover, .toc-list a[aria-current="true"] { background: var(--bg-surface-alt); color: var(--accent-primary); text-decoration: underline; }
+.legend { display: grid; gap: 0.5rem; padding-block-start: 1rem; border-block-start: 2px solid var(--border-subtle); font-size: var(--text-xs); }
+.legend > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* スマホ: 画面上部に固定される折りたたみ式の目次バー */
+.toc-m { display: none; position: sticky; inset-block-start: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg-surface); border-block-end: 2px solid var(--border-ui); font-size: var(--text-sm); }
+.toc-m summary { list-style: none; cursor: pointer; min-block-size: 3rem; padding: 0 1rem; display: flex; align-items: center; gap: 0.625rem; font-weight: 700; }
+.toc-m summary::-webkit-details-marker { display: none; }
+.toc-m summary .ic { color: var(--accent-primary); }
+.toc-m .cur { font-weight: 400; color: var(--text-muted); min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-m .chev { margin-inline-start: auto; color: var(--text-muted); }
+.toc-m[open] .chev { transform: rotate(180deg); }
+.toc-m-body { border-block-start: 2px solid var(--border-subtle); padding: 0.25rem 1rem 1rem; max-block-size: 70dvh; overflow-y: auto; display: grid; gap: 0.75rem; }
+.toc-m-body .toc-list { font-size: var(--text-sm); }
+.toc-m-body .toc-list a { min-block-size: 2.75rem; }
+.toc-m .legend { padding-block-start: 0.75rem; }
+@media (max-width: 59.9375rem) {
+  .layout-shell { grid-template-columns: minmax(0, 1fr); padding-block-start: 1.5rem; }
+  .toc-nav { display: none; }
+  .toc-m { display: block; }
+  html { scroll-padding-top: 4.5rem; }
+}
+
+/* 扉(タイトル・作成情報) */
+main { min-inline-size: 0; display: grid; gap: 4rem; }
+.doc-hero { display: grid; gap: 1rem; padding-block-end: 2rem; border-block-end: 2px solid var(--border-subtle); }
+h1 { margin: 0; font-size: var(--text-h1); line-height: var(--leading-tight); font-weight: 700; }
+.sub { margin: 0; font-size: var(--text-h3); line-height: 1.5; font-weight: 700; color: var(--text-muted); max-inline-size: var(--measure-ja); }
+.meta { margin: 0; padding: 1rem 1.25rem; background: var(--bg-surface); border: 2px solid var(--border-ui); border-inline-start: 0.45rem solid var(--accent-primary); border-radius: var(--radius-md); font-size: var(--text-sm); display: grid; gap: 0.75rem; }
+.meta-h { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 700; color: var(--accent-primary); }
+.meta dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.625rem 1.75rem; line-height: 1.55; }
+.meta dt { color: var(--text-muted); font-size: var(--text-xs); font-weight: 700; }
+.meta dd { margin: 0; }
+.meta ol { margin: 0; padding-inline-start: 1.2em; }
+.hist summary { cursor: pointer; display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--accent-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; gap: 0.375rem; list-style: none; }
+.hist summary::-webkit-details-marker { display: none; }
+.hist summary::before { content: "\25B8"; text-decoration: none; display: inline-block; }
+.hist[open] summary::before { content: "\25BE"; }
+.hist summary:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-primary)); outline-offset: 2px; }
+.hist ol { margin-block-start: 0.25rem; }
+.hist li + li { margin-block-start: 0.25rem; }
+
+/* 章と見出し */
+section[id] { min-inline-size: 0; display: grid; gap: 1.5rem; scroll-margin-top: 1.5rem; }
+.ch { display: flex; align-items: center; gap: 0.75rem; padding-block-end: 0.75rem; border-block-end: 3px solid var(--accent-primary); }
+.ch .ic { inline-size: 1.625rem; block-size: 1.625rem; color: var(--accent-primary); }
+.ch-no { font-size: var(--text-sm); font-weight: 700; color: var(--accent-primary); letter-spacing: 0.06em; white-space: nowrap; }
+h2 { margin: 0; font-size: var(--text-h2); line-height: var(--leading-tight); font-weight: 700; }
+h3 { margin: 0; font-size: var(--text-h3); line-height: 1.45; font-weight: 700; }
+h3.ih { display: flex; align-items: center; gap: 0.625rem; }
+h3.ih .ic { inline-size: 1.375rem; block-size: 1.375rem; color: var(--accent-primary); }
+h3.sh { padding-inline-start: 0.625rem; border-inline-start: 4px solid var(--accent-primary); }
+h4 { margin: 0; font-size: var(--text-body); font-weight: 700; }
+.stack { display: grid; gap: 0.75rem; min-inline-size: 0; }
+/* 段落は本文の列いっぱいに広げる(Kei 2026-12-15。旧: max-inline-size: var(--measure-ja) = 40em) */
+section > p, .stack > p, .prose > p { max-inline-size: none; }
+.prose { display: grid; gap: 1rem; }
+ul, ol { margin: 0; padding-inline-start: 1.4em; }
+li + li { margin-block-start: 0.375rem; }
+.cite { color: var(--text-muted); font-size: 0.875em; }
+
+/* ラベル(色に加えて文字と線種で区別する) */
+.tag { display: inline-block; font-size: var(--text-xs); font-weight: 700; line-height: 1.5; padding: 0.0625rem 0.5rem; border-radius: var(--radius-sm); white-space: nowrap; border: 1.5px solid transparent; }
+.tag-data, .st-full { background: var(--bg-surface-alt); color: var(--accent-primary); border-color: var(--accent-primary); }
+.tag-limit, .st-abs { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-ui); }
+.tag-reason { background: var(--bg-page); color: var(--accent-primary); border: 1.5px dashed var(--accent-primary); }
+.tag-action { background: var(--bg-page); color: var(--text-primary); border-color: var(--text-primary); }
+.tag-unv { background: var(--highlight-bg); color: var(--accent-secondary); border: 1.5px dashed var(--accent-secondary); }
+.pri-high { background: var(--highlight-bg); color: var(--accent-secondary); border-color: var(--accent-secondary); }
+.pri-mid { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-ui); }
+.pri-low { background: var(--bg-page); color: var(--text-muted); border: 1.5px dashed var(--border-ui); }
+
+/* 第1章 要点カード(narrative: データ → 限界 → 臨床的推論 → 行動の4層) */
+.kp { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1.5rem 1.75rem; display: grid; gap: 1rem; scroll-margin-top: 1.5rem; }
+.kp h3 { display: flex; align-items: flex-start; gap: 0.875rem; }
+.kp-no { flex: none; inline-size: 2.125rem; block-size: 2.125rem; border-radius: 50%; background: var(--accent-primary); color: var(--accent-on-primary); display: grid; place-items: center; font-size: var(--text-body); }
+.kp h3 .t { padding-block-start: 0.125rem; }
+.kp-flags { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: var(--text-sm); }
+.row { display: flex; gap: 0.875rem; align-items: flex-start; }
+.row > .tag { margin-block-start: 0.25rem; }
+.reason { background: var(--bg-surface); border: 2px dashed var(--accent-primary); border-radius: var(--radius-md); padding: 0.875rem 1.125rem; display: grid; gap: 0.375rem; }
+.reason-h { display: flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: var(--text-sm); font-weight: 700; }
+.action { display: flex; gap: 0.75rem; align-items: flex-start; border-block-start: 2px solid var(--border-subtle); padding-block-start: 0.875rem; font-weight: 700; }
+.action .ic { margin-block-start: 0.3rem; color: var(--accent-primary); }
+/* 第1章 要点リスト(visual: 番号付きの短い要点) */
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; counter-reset: pt; }
+.points > li { counter-increment: pt; margin: 0; display: grid; grid-template-columns: 2.125rem minmax(0, 1fr); gap: 0.875rem; align-items: start; background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem 1.25rem; }
+.points > li::before { content: counter(pt); inline-size: 2.125rem; block-size: 2.125rem; border-radius: 50%; background: var(--accent-primary); color: var(--accent-on-primary); display: grid; place-items: center; font-weight: 700; }
+.points b { display: block; margin-block-end: 0.25rem; }
+.box { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; }
+
+/* 注意書き(根拠の水準など) */
+.callout { padding: 1rem 1.25rem; background: var(--bg-surface-alt); border: 2px solid var(--accent-primary); border-inline-start-width: 0.45rem; border-radius: var(--radius-md); display: grid; gap: 0.375rem; }
+.callout-warn { background: var(--highlight-bg); border-color: var(--accent-secondary); }
+.callout-title { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+
+/* 図(SVG 模式図と画像) */
+figure { margin: 0; display: grid; gap: 0.625rem; min-inline-size: 0; }
+figcaption { font-size: var(--text-sm); color: var(--text-muted); font-weight: 700; line-height: 1.6; }
+.fig-frame { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1.25rem; overflow-x: auto; }
+.fig-frame svg.fig { inline-size: 100%; block-size: auto; display: block; }
+svg.fig text { font-family: var(--font-sans); fill: var(--text-primary); }
+svg.fig .s-data { fill: var(--bg-surface-alt); stroke: var(--accent-primary); stroke-width: 2; }
+svg.fig .s-plain { fill: var(--bg-surface); stroke: var(--border-ui); stroke-width: 1.5; }
+svg.fig .s-reason { fill: var(--bg-page); stroke: var(--accent-primary); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.fig .s-warn { fill: var(--highlight-bg); stroke: var(--accent-secondary); stroke-width: 2; }
+svg.fig .s-key { fill: var(--accent-primary); }
+svg.fig .s-line { stroke: var(--text-muted); stroke-width: 1.75; fill: none; }
+svg.fig .s-line-key { stroke: var(--accent-primary); stroke-width: 2.5; fill: none; }
+svg.fig .s-line-warn { stroke: var(--accent-secondary); stroke-width: 2.5; fill: none; }
+svg.fig .s-dash { stroke-dasharray: 6 5; }
+svg.fig .s-grid { stroke: var(--border-subtle); stroke-width: 1; fill: none; }
+svg.fig .s-arrow { fill: var(--text-muted); }
+svg.fig .t-label { font-size: 13px; font-weight: 700; fill: var(--text-muted); }
+svg.fig .t-main { font-size: 15px; }
+svg.fig .t-bold { font-size: 15px; font-weight: 700; }
+svg.fig .t-note { font-size: 12px; fill: var(--text-muted); }
+svg.fig .t-key { font-size: 15px; font-weight: 700; fill: var(--accent-primary); }
+svg.fig .t-warn { font-size: 15px; font-weight: 700; fill: var(--accent-secondary); }
+svg.fig .t-on-key { font-size: 15px; font-weight: 700; fill: var(--accent-on-primary); }
+/* 図の対象色(v0.2): 医学的な対象(Ca、リン、PTH、臓器など)を見分ける色。確かさ(.s-data/.s-reason)や危険(.s-warn)とは別の意味。
+   凡例表で対象ごとに1つ割り当て、全編で変えない。色だけで区別せず、形・記号・ラベルを併用する */
+:root { --o1: #005AFF; --o1-bg: #E8EFFF; --o2: #A35F00; --o2-bg: #FFF2D9; --o3: #007A55; --o3-bg: #E0F5EC;
+  --o4: #990099; --o4-bg: #F7E6F7; --o5: #804000; --o5-bg: #F5EADF; --o6: #00709E; --o6-bg: #E0F3FC; }
+[data-color-mode="dark"] { --o1: #7EA8FF; --o1-bg: #16264A; --o2: #F6AA00; --o2-bg: #3A2A06; --o3: #34D39E; --o3-bg: #0D3326;
+  --o4: #E485E4; --o4-bg: #3A163A; --o5: #DCA673; --o5-bg: #372410; --o6: #4DC4FF; --o6-bg: #0F2F40; }
+@media (prefers-color-scheme: dark) {
+  [data-color-mode="auto"] { --o1: #7EA8FF; --o1-bg: #16264A; --o2: #F6AA00; --o2-bg: #3A2A06; --o3: #34D39E; --o3-bg: #0D3326;
+    --o4: #E485E4; --o4-bg: #3A163A; --o5: #DCA673; --o5-bg: #372410; --o6: #4DC4FF; --o6-bg: #0F2F40; }
+}
+svg.fig .o-1 { fill: var(--o1-bg); stroke: var(--o1); stroke-width: 2; } svg.fig .o-1-line { stroke: var(--o1); stroke-width: 2.5; fill: none; } svg.fig .o-1-solid { fill: var(--o1); } svg.fig .t-o1 { font-weight: 700; fill: var(--o1); }
+svg.fig .o-2 { fill: var(--o2-bg); stroke: var(--o2); stroke-width: 2; } svg.fig .o-2-line { stroke: var(--o2); stroke-width: 2.5; fill: none; } svg.fig .o-2-solid { fill: var(--o2); } svg.fig .t-o2 { font-weight: 700; fill: var(--o2); }
+svg.fig .o-3 { fill: var(--o3-bg); stroke: var(--o3); stroke-width: 2; } svg.fig .o-3-line { stroke: var(--o3); stroke-width: 2.5; fill: none; } svg.fig .o-3-solid { fill: var(--o3); } svg.fig .t-o3 { font-weight: 700; fill: var(--o3); }
+svg.fig .o-4 { fill: var(--o4-bg); stroke: var(--o4); stroke-width: 2; } svg.fig .o-4-line { stroke: var(--o4); stroke-width: 2.5; fill: none; } svg.fig .o-4-solid { fill: var(--o4); } svg.fig .t-o4 { font-weight: 700; fill: var(--o4); }
+svg.fig .o-5 { fill: var(--o5-bg); stroke: var(--o5); stroke-width: 2; } svg.fig .o-5-line { stroke: var(--o5); stroke-width: 2.5; fill: none; } svg.fig .o-5-solid { fill: var(--o5); } svg.fig .t-o5 { font-weight: 700; fill: var(--o5); }
+svg.fig .o-6 { fill: var(--o6-bg); stroke: var(--o6); stroke-width: 2; } svg.fig .o-6-line { stroke: var(--o6); stroke-width: 2.5; fill: none; } svg.fig .o-6-solid { fill: var(--o6); } svg.fig .t-o6 { font-weight: 700; fill: var(--o6); }
+.sw.sw-o1 { background: var(--o1-bg); border: 2px solid var(--o1); } .sw.sw-o2 { background: var(--o2-bg); border: 2px solid var(--o2); }
+.sw.sw-o3 { background: var(--o3-bg); border: 2px solid var(--o3); } .sw.sw-o4 { background: var(--o4-bg); border: 2px solid var(--o4); }
+.sw.sw-o5 { background: var(--o5-bg); border: 2px solid var(--o5); } .sw.sw-o6 { background: var(--o6-bg); border: 2px solid var(--o6); }
+
+/* 補足欄(第3層, v0.2): 本筋の理解に必須でない詳細。禁忌・重大な注意・相談基準・結論を左右する限界は入れない */
+details.deep { border: 1.5px solid var(--border-ui); border-inline-start: 4px solid var(--accent-primary); border-radius: var(--radius-md); background: var(--bg-surface); margin-block: 1rem; }
+details.deep > summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 700; font-size: var(--text-sm); color: var(--text-primary); display: flex; gap: 0.5rem; align-items: center; list-style: none; }
+details.deep > summary::-webkit-details-marker { display: none; }
+details.deep > summary::before { content: "補足"; font-size: var(--text-xs); color: var(--accent-primary); border: 1.5px solid var(--accent-primary); border-radius: var(--radius-sm); padding: 0 0.4rem; flex: none; }
+details.deep > summary::after { content: "開く"; margin-inline-start: auto; white-space: nowrap; font-size: var(--text-xs); font-weight: 400; color: var(--text-muted); }
+details.deep[open] > summary::after { content: "閉じる"; }
+details.deep > summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+details.deep > .deep-body { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; }
+.fig-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.125rem; font-size: var(--text-xs); color: var(--text-muted); margin-block-start: 0.75rem; }
+.fig-legend span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.sw { display: inline-block; inline-size: 1.25rem; block-size: 0.8rem; border-radius: 0.1875rem; }
+.sw-data { background: var(--bg-surface-alt); border: 2px solid var(--accent-primary); }
+.sw-reason { background: var(--bg-page); border: 2px dashed var(--accent-primary); }
+.sw-plain { background: var(--bg-surface); border: 1.5px solid var(--border-ui); }
+.sw-warn { background: var(--highlight-bg); border: 2px solid var(--accent-secondary); }
+.img-frame { border: 2px solid var(--border-ui); border-radius: var(--radius-md); overflow: hidden; background: #FFFFFF; /* 検査画像・論文図は白地のまま */ }
+.img-frame img { display: block; inline-size: 100%; block-size: auto; }
+.img-frame.overlay { position: relative; }
+.img-frame.overlay > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+
+/* エビデンスの地図 */
+.emap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; font-size: var(--text-sm); line-height: 1.65; }
+.emap > div { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem 1.125rem; display: grid; align-content: start; gap: 0.5rem; }
+.emap .known { border-block-start: 0.4rem solid var(--accent-primary); }
+.emap .sugg { border-block-start: 0.4rem dashed var(--text-muted); }
+.emap .unk { border-block-start: 0.4rem dotted var(--border-ui); }
+.emap-h { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.emap .known .emap-h { color: var(--accent-primary); }
+
+/* 表 */
+.tbl { border: 2px solid var(--border-ui); border-radius: var(--radius-md); overflow-x: auto; background: var(--bg-page); }
+.tbl table { inline-size: 100%; min-inline-size: 36rem; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.6; }
+.tbl caption { text-align: start; font-weight: 700; padding: 0.75rem 1rem 0.5rem; background: var(--bg-surface); border-block-end: 1.5px solid var(--border-subtle); }
+.tbl th, .tbl td { padding: 0.625rem 0.75rem; text-align: start; vertical-align: top; border-block-end: 1.5px solid var(--border-subtle); }
+.tbl th { background: var(--bg-surface); border-block-end: 2.5px solid var(--border-ui); font-weight: 700; }
+.tbl tbody th { background: transparent; border-block-end: 1.5px solid var(--border-subtle); }
+.tbl tr:last-child > * { border-block-end: none; }
+.tbl th:first-child, .tbl td:first-child { padding-inline-start: 1rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 国内外比較 */
+.cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
+.cmp > div { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem 1.25rem; display: grid; align-content: start; gap: 0.5rem; }
+.cmp-h { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.cmp-h .ic { color: var(--accent-primary); }
+
+/* 最終章 */
+.vlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.625rem; }
+.vlist li { margin: 0; background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 0.875rem 1.125rem; display: flex; gap: 0.875rem; align-items: flex-start; }
+.vlist li > .tag { margin-block-start: 0.2rem; }
+.fix { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem 1.125rem; display: grid; gap: 0.625rem; }
+.fix-h { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.fix-h .ic { color: var(--accent-primary); }
+.fix-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.fix-ba > div { border-radius: var(--radius-sm); padding: 0.625rem 0.875rem; }
+.fix-before { background: var(--bg-surface); border: 1.5px dashed var(--border-ui); }
+.fix-before .v { text-decoration: line-through; color: var(--text-muted); }
+.fix-after { background: var(--bg-surface-alt); border: 1.5px solid var(--accent-primary); }
+.fix-ba .l { font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); }
+.fix-after .l { color: var(--accent-primary); }
+.pdef { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 0.875rem 1.125rem; display: grid; gap: 0.5rem; font-size: var(--text-sm); }
+.pdef-h { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.pdef-h .ic { color: var(--accent-secondary); }
+.pdef-items { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.pdef-items div { display: flex; gap: 0.5rem; align-items: center; }
+.unv { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem 1.25rem; display: grid; gap: 0.75rem; scroll-margin-top: 1.5rem; }
+.unv:has(.pri-high) { border-inline-start: 0.45rem solid var(--accent-secondary); }
+.unv-h { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; }
+.unv-h .ref { font-weight: 700; }
+.unv-h .dep { font-size: var(--text-sm); margin-inline-start: auto; }
+.unv dl { margin: 0; display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 0.375rem 1rem; font-size: var(--text-sm); line-height: 1.65; }
+.unv dt { color: var(--text-muted); font-weight: 700; }
+.unv dd { margin: 0; }
+
+/* 引用文献 */
+.reflist { margin: 0; padding-inline-start: 2em; display: grid; gap: 0.875rem; font-size: var(--text-sm); line-height: 1.65; }
+.reflist li { margin: 0; padding: 0.375rem 0.5rem; border-radius: var(--radius-sm); scroll-margin-top: 1.5rem; }
+.reflist li:target { background: var(--bg-surface-alt); outline: 2px solid var(--accent-primary); }
+.ref-bib a { font-family: var(--font-mono); font-size: 0.95em; }
+.ref-sum { margin: 0.375rem 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.75rem; }
+.ref-sum dt { color: var(--text-muted); font-weight: 700; }
+.ref-sum dd { margin: 0; }
+
+.doc-footer { border-block-start: 2px solid var(--border-subtle); padding-block-start: 1.25rem; font-size: var(--text-xs); color: var(--text-muted); display: grid; gap: 0.25rem; }
+
+/* スマホ幅 */
+@media (max-width: 45rem) {
+  .site-header { padding-inline: 1rem; }
+  .kp { padding: 1.125rem 1rem; }
+  .points > li { padding: 0.875rem 1rem; }
+  .emap, .cmp, .fix-ba { grid-template-columns: minmax(0, 1fr); }
+  .unv dl, .ref-sum { grid-template-columns: minmax(0, 1fr); }
+  .unv dt, .ref-sum dt { margin-block-start: 0.375rem; }
+  .row { flex-direction: column; gap: 0.375rem; }
+  .row > .tag { margin-block-start: 0; }
+  main { gap: 3.5rem; }
+  .fig-frame { padding: 0.875rem; }
+  .fig-frame svg.fig { min-inline-size: 37.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .toc-m .chev { transition: transform 0.15s; } }
+@media (forced-colors: active) {
+  .tag, .sw, .kp-no, .points > li::before, .reason, .callout, .meta, .unv { border: 1px solid CanvasText; }
+  .tag-reason, .tag-unv, .pri-low, .reason { border-style: dashed; }
+  svg.fig .s-data, svg.fig .s-plain, svg.fig .s-reason, svg.fig .s-warn { fill: Canvas; stroke: CanvasText; }
+  svg.fig .s-key, svg.fig .s-arrow { fill: CanvasText; }
+  svg.fig .s-line, svg.fig .s-line-key, svg.fig .s-line-warn { stroke: CanvasText; }
+  svg.fig text { fill: CanvasText !important; }
+  svg.fig .t-on-key { fill: Canvas !important; }
+  svg.fig [class^="o-"], svg.fig [class*=" o-"] { stroke: CanvasText; }
+  svg.fig .o-1, svg.fig .o-2, svg.fig .o-3, svg.fig .o-4, svg.fig .o-5, svg.fig .o-6 { fill: Canvas; }
+  details.deep { border: 1px solid CanvasText; }
+}
+@media print {
+  .ds-open, .ds-dialog, .toc-nav, .toc-m, .skip-link { display: none !important; }
+  .layout-shell { display: block; }
+  .kp, .unv, .fix, .vlist li, figure, .points > li { break-inside: avoid; }
+}
+
+/* ===== 表示設定ダイアログ(accessible-ui-design-system の display-settings。変更しない) ===== */
+/* ===== 表示設定ダイアログ（display-settings） ===== */
+.ds-open {
+  font: inherit; font-size: var(--text-xs, 0.875rem); font-weight: 700;
+  color: var(--text-primary, #1A1A1A); background: var(--bg-page, #FFFFFF);
+  border: 2px solid var(--border-ui, #767676); border-radius: var(--radius-sm, 0.375rem);
+  padding: 0.375rem 0.875rem; min-block-size: 2.5rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.ds-open svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.ds-dialog {
+  inline-size: min(100% - 2rem, 30rem); max-block-size: calc(100dvh - 2rem);
+  padding: 0; border: 2px solid var(--border-ui, #767676); border-radius: var(--radius-lg, 1rem);
+  background: var(--bg-page, #FFFFFF); color: var(--text-primary, #1A1A1A);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25);
+}
+.ds-dialog::backdrop { background: rgb(15 23 42 / 0.55); }
+.ds-form { display: flex; flex-direction: column; }
+.ds-head, .ds-foot { display: flex; align-items: safe center; gap: 1rem; padding: 1.25rem 1.5rem; }
+.ds-head { justify-content: space-between; border-block-end: 2px solid var(--border-subtle, #CBD5E1); }
+.ds-foot { justify-content: flex-end; border-block-start: 2px solid var(--border-subtle, #CBD5E1); }
+.ds-title { margin: 0; padding: 0; border: 0; font-size: var(--text-h3, 1.25rem); font-weight: 800; line-height: var(--leading-tight, 1.25); word-break: auto-phrase; }
+.ds-body { padding: 1.25rem 1.5rem; display: grid; gap: 1.5rem; overflow-y: auto; }
+.ds-group { margin: 0; padding: 0; border: 0; display: grid; gap: 0.625rem; }
+.ds-group legend { padding: 0; margin-block-end: 0.625rem; font-weight: 700; font-size: var(--text-sm, 0.9375rem); }
+.ds-option {
+  display: flex; align-items: center; gap: 0.875rem; min-block-size: 3rem;
+  padding: 0.75rem 1rem; cursor: pointer; font-weight: 700;
+  background: var(--bg-surface, #F2F2F2);
+  border: 2px solid var(--border-subtle, #CBD5E1); border-radius: var(--radius-md, 0.625rem);
+}
+.ds-option input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex: none; accent-color: var(--accent-primary, #0017C1); }
+.ds-option:has(input:checked) { border-color: var(--accent-primary, #0017C1); background: var(--bg-surface-alt, #E8F1FE); }
+.ds-option:has(input:focus-visible) { outline: 4px solid var(--focus-ring, #000000); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-halo, transparent); }
+.ds-btn {
+  font: inherit; font-weight: 700; cursor: pointer; min-block-size: 2.75rem; min-inline-size: 5rem;
+  padding: 0.5rem 1.25rem; border-radius: var(--radius-sm, 0.375rem);
+}
+.ds-btn-secondary { color: var(--text-primary, #1A1A1A); background: var(--bg-page, #FFFFFF); border: 2px solid var(--border-ui, #767676); }
+.ds-btn-primary { color: var(--accent-on-primary, #FFFFFF); background: var(--accent-primary, #0017C1); border: 2px solid var(--accent-primary, #0017C1); }
+.ds-btn-primary:hover { background: var(--accent-primary-hover, #00118F); }
+.ds-open:focus-visible, .ds-btn:focus-visible { outline: 4px solid var(--focus-ring, #000000); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-halo, transparent); }
+@media print {
+  .ds-open, .ds-dialog { display: none !important; }
+}
+@media (forced-colors: active) {
+  .ds-option { border-color: CanvasText; }
+  .ds-option:has(input:checked) { border-color: Highlight; border-width: 3px; }
+  .ds-btn-primary { border-color: ButtonText; }
+}
+
+/* ===== インタラクティブ・シミュレーター専用部品（既存トークンのみ使用） ===== */
+.sim-card { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1.25rem; display: grid; gap: 1rem; min-inline-size: 0; }
+.sim-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.sim-grid-vec { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+@media (max-width: 56rem) { .sim-grid, .sim-grid-vec { grid-template-columns: minmax(0, 1fr); } }
+.preset-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.btn-chip { appearance: none; font: inherit; font-size: var(--text-xs); font-weight: 700; min-block-size: 2.25rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-ui); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+.btn-chip:hover { border-color: var(--accent-primary); background: var(--bg-surface-alt); color: var(--accent-primary); }
+.btn-chip[aria-pressed="true"], .btn-chip[aria-selected="true"] { background: var(--accent-primary); color: var(--accent-on-primary); border-color: var(--accent-primary); }
+.btn-chip:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-primary)); outline-offset: 2px; box-shadow: 0 0 0 5px var(--focus-halo, transparent); }
+
+.ctrl-panel { background: var(--bg-surface); border: 1.5px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem; display: grid; gap: 0.85rem; }
+.ctrl-row { display: grid; gap: 0.25rem; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: var(--text-xs); font-weight: 700; }
+.ctrl-val { font-family: var(--font-mono); color: var(--accent-primary); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.ctrl-row input[type="range"] { inline-size: 100%; accent-color: var(--accent-primary); cursor: pointer; min-block-size: 1.75rem; }
+.ctrl-row input[type="range"]:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-primary)); outline-offset: 2px; }
+.chk-list { display: grid; gap: 0.4rem; }
+.chk-item { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-xs); line-height: 1.5; cursor: pointer; padding: 0.3rem 0.45rem; border-radius: var(--radius-sm); }
+.chk-item:hover { background: var(--bg-surface-alt); }
+.chk-item input[type="checkbox"] { inline-size: 1.15rem; block-size: 1.15rem; margin-block-start: 0.1rem; accent-color: var(--accent-primary); flex: none; cursor: pointer; }
+
+.readout { background: var(--bg-surface-alt); border: 2px solid var(--accent-primary); border-radius: var(--radius-md); padding: 1rem 1.125rem; display: grid; gap: 0.6rem; }
+.readout[hidden] { display: none; }
+.readout.is-warn { background: var(--highlight-bg); border-color: var(--accent-secondary); }
+.readout-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; font-size: var(--text-body); color: var(--accent-primary); }
+.readout.is-warn .readout-h { color: var(--accent-secondary); }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.kpi-box { background: var(--bg-page); border: 1.5px solid var(--border-ui); border-radius: var(--radius-sm); padding: 0.5rem 0.65rem; display: grid; gap: 0.15rem; }
+.kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
+.kpi-num { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.kpi-num.is-key { color: var(--accent-primary); }
+.kpi-num.is-warn { color: var(--accent-secondary); }
+
+.ecg-paper { background: var(--bg-page); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 0.75rem; overflow-x: auto; }
+.ecg-paper svg { display: block; inline-size: 100%; block-size: auto; }
+svg.fig .ecg-minor { stroke: var(--border-subtle); stroke-width: 0.55; opacity: 0.6; }
+svg.fig .ecg-major { stroke: var(--border-ui); stroke-width: 1; opacity: 0.45; }
+svg.fig .ecg-ghost { stroke: var(--text-muted); stroke-width: 1.75; stroke-dasharray: 5 4; fill: none; opacity: 0.75; }
+svg.fig .ecg-trace { stroke: var(--accent-primary); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+svg.fig .ecg-trace-warn { stroke: var(--accent-secondary); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+.lead-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 48rem) { .lead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lead-cell { background: var(--bg-page); border: 1.5px solid var(--border-ui); border-radius: var(--radius-sm); padding: 0.45rem 0.5rem; display: grid; gap: 0.2rem; }
+.lead-cell.ste { background: var(--highlight-bg); border: 2px solid var(--accent-secondary); }
+.lead-cell.std { background: var(--bg-surface-alt); border: 2px solid var(--accent-primary); }
+.lead-top { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.lead-cell svg.fig { inline-size: 100%; block-size: auto; display: block; }
+.lead-cell.ste .lead-top { color: var(--accent-secondary); }
+.lead-cell.std .lead-top { color: var(--accent-primary); }
+
+.tab-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; border-block-end: 2px solid var(--border-subtle); padding-block-end: 0.75rem; }
+.tab-panel[hidden] { display: none; }
+
+.quiz-card { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1.25rem; display: grid; gap: 1rem; }
+.quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 42rem) { .quiz-opts { grid-template-columns: minmax(0, 1fr); } }
+.quiz-opt { appearance: none; font: inherit; font-size: var(--text-sm); font-weight: 700; text-align: start; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); border: 2px solid var(--border-ui); background: var(--bg-page); color: var(--text-primary); cursor: pointer; min-block-size: 3rem; }
+.quiz-opt:hover { border-color: var(--accent-primary); background: var(--bg-surface-alt); }
+.quiz-opt[data-state="correct"] { background: var(--o3-bg); border-color: var(--o3); color: var(--o3); }
+.quiz-opt[data-state="wrong"] { background: var(--highlight-bg); border-color: var(--accent-secondary); color: var(--accent-secondary); }
+.quiz-opt:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-primary)); outline-offset: 2px; }
+
+.quick-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.quick-nav a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.8rem; border-radius: var(--radius-sm); background: var(--bg-surface-alt); border: 1.5px solid var(--accent-primary); color: var(--accent-primary); font-size: var(--text-xs); font-weight: 700; text-decoration: none; }
+.quick-nav a:hover { background: var(--accent-primary); color: var(--accent-on-primary); }
+
+.triage-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 45rem) { .triage-matrix { grid-template-columns: minmax(0, 1fr); } }
+.triage-quad { background: var(--bg-surface); border: 2px solid var(--border-ui); border-radius: var(--radius-md); padding: 1rem; display: grid; gap: 0.45rem; opacity: 0.62; transition: opacity 0.15s, border-width 0.15s; }
+.triage-quad.active { opacity: 1; background: var(--bg-surface-alt); border: 3px solid var(--accent-primary); }
+.triage-quad.active.warn { background: var(--highlight-bg); border-color: var(--accent-secondary); }
+
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">本文へスキップ</a>
+
+<header class="site-header">
+<div class="header-inner">
+<span class="eyebrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>インタラクティブ臨床ガイド / ST上昇・ミミック鑑別</span></span>
+<button type="button" class="ds-open" aria-haspopup="dialog" aria-controls="ds-dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  表示設定
+</button>
+</div>
+</header>
+
+
+<details class="toc-m">
+<summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>目次</span><span class="cur"></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="toc-m-body">
+<nav aria-label="目次(スマホ)">
+<ol class="toc-list">
+<li><a href="#sec-wave"><span>1</span><span>波形モーフ＆鑑別シミュレーター</span></a></li>
+<li><a href="#sec-ep"><span>2</span><span>傷害電流・12誘導ベクトル実験室</span></a></li>
+<li><a href="#sec-calc"><span>3</span><span>定量基準カリキュレーター（3種）</span></a></li>
+<li><a href="#sec-hatw"><span>4</span><span>若年者正常T波 vs HATW・TQRSD</span></a></li>
+<li><a href="#sec-quiz"><span>5</span><span>実践ビジュアル判別トレーニング</span></a></li>
+<li><a href="#sec-triage"><span>6</span><span>救急初療 2軸トリアージ＆確認表</span></a></li>
+<li><a href="#sec-refs"><span>文</span><span>主要根拠文献（PMID）</span></a></li>
+</ol>
+</nav>
+<div class="legend" aria-label="表記の凡例">
+<div><span class="tag tag-data">根拠あり</span><span class="tag tag-reason">臨床的推論</span><span class="tag pri-high">緊急・危険</span></div>
+</div>
+</div>
+</details>
+
+<div class="layout-shell">
+<nav class="toc-nav" aria-label="目次">
+<div>
+<p class="toc-heading">ガイド目次</p>
+<ol class="toc-list">
+<li><a href="#sec-wave"><span>1</span><span>波形モーフ＆鑑別シミュレーター</span></a></li>
+<li><a href="#sec-ep"><span>2</span><span>傷害電流・12誘導ベクトル実験室</span></a></li>
+<li><a href="#sec-calc"><span>3</span><span>定量基準カリキュレーター（3種）</span></a></li>
+<li><a href="#sec-hatw"><span>4</span><span>若年者正常T波 vs HATW・TQRSD</span></a></li>
+<li><a href="#sec-quiz"><span>5</span><span>実践ビジュアル判別トレーニング</span></a></li>
+<li><a href="#sec-triage"><span>6</span><span>救急初療 2軸トリアージ＆確認表</span></a></li>
+<li><a href="#sec-refs"><span>文</span><span>主要根拠文献（PMID）</span></a></li>
+</ol>
+</div>
+<div class="legend">
+<p class="toc-heading">カラー・線種の約束</p>
+<div><span class="tag tag-data">根拠あり</span><span class="muted">一次文献の基準(実線)</span></div>
+<div><span class="tag tag-reason">臨床的推論</span><span class="muted">教育的模式・判断(破線)</span></div>
+<div><span class="tag pri-high">緊急・警告</span><span class="muted">見逃せない閉塞・禁忌</span></div>
+</div>
+</nav>
+
+<main id="main-content" tabindex="-1">
+
+<header class="doc-hero">
+<h1>ST上昇とそのミミック：インタラクティブ臨床鑑別ガイド</h1>
+<p class="sub">精密SVG波形・傷害電流回路・12誘導ベクトル・定量基準カリキュレーターを動かして、救急外来での鑑別眼を直感的に鍛える単一HTMLガイド</p>
+<div class="quick-nav" aria-label="シミュレーターへ移動">
+<a href="#sec-wave">波形モーフ実験室</a>
+<a href="#sec-ep">傷害電流＆12誘導ベクトル</a>
+<a href="#sec-calc">修正Sgarbossa / 4変数式 / LVH</a>
+<a href="#sec-hatw">若年正常T波 vs HATW</a>
+<a href="#sec-quiz">5問ビジュアル判別</a>
+<a href="#sec-triage">2軸トリアージ</a>
+</div>
+<div class="callout">
+<p class="callout-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>このガイドの設計方針</span></p>
+<p class="small">本ページのすべての配色・タイポグラフィはデジタル庁デザインシステム（DADS）を既定とし、右上の「表示設定」から CUD 推奨配色・Material Design 3 およびライト/ダーク切替に対応します。表示される波形は一次文献の電気生理学的原理・定量的基準に基づく<strong>教育用シミュレーター</strong>であり、実際の診療判断は臨床像・過去心電図・経時変化・ガイドラインを統合して行ってください。</p>
+</div>
+</header>
+
+
+
+
+<section id="sec-wave" aria-labelledby="sec-wave-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg><span class="ch-no">ツール 1</span><h2 id="sec-wave-h">波形モーフ＆ミミック鑑別シミュレーター</h2></div>
+<p>プリセットで代表的な9つの病態を切り替えたり、スライダーで「QRS振幅」「J点ST上昇」「T波高」「T波の太さ（Bulk・対称性）」「PR偏位」を連続的に動かすと、方眼紙上のECG波形がリアルタイムに変形します。<strong>「同じT波の高さ・同じST上昇高でも、QRSとの釣り合いや面積・J点構造で鑑別がどう変わるか」</strong>を視覚的に体感できます。</p>
+
+<div class="sim-card">
+<div>
+<p class="toc-heading">病態プリセット（1クリックで再現）</p>
+<div class="preset-bar" role="group" aria-label="ECG病態プリセット" id="wave-presets">
+<button type="button" class="btn-chip" data-preset="normal" aria-pressed="false">正常波形</button>
+<button type="button" class="btn-chip" data-preset="hatw" aria-pressed="true">超急性期T波 (HATW)</button>
+<button type="button" class="btn-chip" data-preset="stemi-convex" aria-pressed="false">典型STEMI (上に凸)</button>
+<button type="button" class="btn-chip" data-preset="stemi-concave" aria-pressed="false">早期LAD閉塞 (上に凹)</button>
+<button type="button" class="btn-chip" data-preset="ber" aria-pressed="false">若年男性 正常高T波・BER</button>
+<button type="button" class="btn-chip" data-preset="pericarditis" aria-pressed="false">急性心膜炎 (PR低下)</button>
+<button type="button" class="btn-chip" data-preset="lvh" aria-pressed="false">左室肥大 (深いS波)</button>
+<button type="button" class="btn-chip" data-preset="brugada" aria-pressed="false">Brugada Type 1</button>
+<button type="button" class="btn-chip" data-preset="hyperk" aria-pressed="false">高カリウム血症</button>
+</div>
+</div>
+
+<div class="sim-grid">
+<div>
+<div class="ecg-paper" role="region" aria-label="リアルタイムECG波形シミュレーター" tabindex="0">
+<svg class="fig" id="sim-ecg-svg" viewBox="0 0 600 280" role="img" aria-labelledby="sim-ecg-title">
+<title id="sim-ecg-title">リアルタイム1誘導ECG波形シミュレーター（1mm/5mm方眼）</title>
+<g id="sim-ecg-grid"></g>
+<line class="s-grid" x1="20" y1="180" x2="580" y2="180" stroke-dasharray="4 4"/>
+<path id="sim-ecg-area" class="o-2" fill-opacity="0.28" stroke="none" d=""/>
+<path id="sim-ecg-ghost" class="ecg-ghost" d=""/>
+<path id="sim-ecg-path" class="ecg-trace" d=""/>
+<g id="sim-ecg-ann"></g>
+</svg>
+</div>
+<div class="fig-legend">
+<span><i class="sw sw-data"></i>現在の波形（警告時は橙色）</span>
+<span><i class="sw sw-o2"></i>J点〜T波面積（Bulk指標）</span>
+<span><i class="sw sw-reason"></i>正常比較ゴースト（破線）</span>
+</div>
+</div>
+
+<div class="ctrl-panel" aria-label="波形パラメータ調整">
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-r">R波高 (mm)</label><span class="ctrl-val" id="val-r">8.0 mm</span></div>
+<input id="sl-r" type="range" min="1" max="20" step="0.5" value="6">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-s">S波深さ (mm)</label><span class="ctrl-val" id="val-s">4.0 mm</span></div>
+<input id="sl-s" type="range" min="0" max="24" step="0.5" value="3">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-ste">J点 ST偏位 (mm)</label><span class="ctrl-val" id="val-ste">+1.0 mm</span></div>
+<input id="sl-ste" type="range" min="-2" max="6" step="0.25" value="1">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-th">T波高 (mm)</label><span class="ctrl-val" id="val-th">11.0 mm</span></div>
+<input id="sl-th" type="range" min="-6" max="16" step="0.5" value="11">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-tw">T波の太さ・対称性 (Bulk / Symmetry)</label><span class="ctrl-val" id="val-tw">0.92</span></div>
+<input id="sl-tw" type="range" min="0.25" max="1.20" step="0.05" value="0.95">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-pr">PR部分偏位 (mm)</label><span class="ctrl-val" id="val-pr">0.0 mm</span></div>
+<input id="sl-pr" type="range" min="-1.5" max="0.5" step="0.25" value="0">
+</div>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" id="chk-notch"><span>J点ノッチ（fish-hook様不整）を表示</span></label>
+<label class="chk-item"><input type="checkbox" id="chk-convex"><span>ST部分を上に凸（convex型）にする</span></label>
+<label class="chk-item"><input type="checkbox" id="chk-ghost" checked><span>正常波形の比較ゴーストを重ねる</span></label>
+</div>
+</div>
+</div>
+
+<div class="readout" id="wave-readout" aria-live="polite">
+<div class="readout-h" id="wave-readout-h">判定コメント</div>
+<div class="kpi-strip">
+<div class="kpi-box"><span class="kpi-label">QRS総振幅 (R+S)</span><span class="kpi-num" id="kpi-qrs">—</span></div>
+<div class="kpi-box"><span class="kpi-label">ST / QRS振幅比</span><span class="kpi-num" id="kpi-stqrs">—</span></div>
+<div class="kpi-box"><span class="kpi-label">T波相対量感 (Area/QRS)</span><span class="kpi-num" id="kpi-bulk">—</span></div>
+<div class="kpi-box"><span class="kpi-label">終末QRS歪み (TQRSD)</span><span class="kpi-num" id="kpi-tqrsd">—</span></div>
+</div>
+<p class="small" id="wave-readout-body"></p>
+</div>
+</div>
+</section>
+
+
+
+
+<section id="sec-ep" aria-labelledby="sec-ep-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></svg><span class="ch-no">ツール 2</span><h2 id="sec-ep-h">傷害電流回路 ＆ 12誘導STベクトル実験室</h2></div>
+
+<h3 class="sh">2.1 なぜ細胞外K⁺が増えるのにTQ基線が下がりST上昇に見えるのか（Kléber 1978 回路シミュレーター）</h3>
+<p>虚血の進行スライダーを動かすと、細胞外K⁺蓄積による静止膜電位浅化（−90 mV → −55 mV）がギャップ結合を介した閉回路に電流を流し、オームの法則（V = IR）で虚血部細胞外が陰性化してTQ基線が下がる仕組みと、収縮期プラトー短縮による真のST上昇の加算を同時に確認できます<span class="cite">(Kléber, Circ Res 1978. <a href="https://pubmed.ncbi.nlm.nih.gov/639183/">PMID: 639183</a>)</span>。</p>
+
+<div class="sim-card">
+<div class="ctrl-panel">
+<div class="sim-grid">
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-isch">虚血重症度（細胞外K⁺上昇・静止膜電位浅化）</label><span class="ctrl-val" id="val-isch">80% (Vm = −62 mV)</span></div>
+<input id="sl-isch" type="range" min="0" max="100" step="5" value="80">
+</div>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" id="chk-sys" checked><span>収縮期傷害電流（ATP感受性K⁺チャネル開口によるプラトー低下・短縮）を加算する</span></label>
+</div>
+</div>
+</div>
+
+<div class="fig-frame">
+<svg class="fig" id="injury-svg" viewBox="0 0 760 324" role="img" aria-labelledby="inj-t">
+<title id="inj-t">拡張期・収縮期傷害電流のインタラクティブ電気回路とECG記録への反映</title>
+<rect class="s-plain" x="12" y="10" width="448" height="24" rx="4"/>
+<text class="t-label" x="22" y="27">A. 拡張期の傷害電流回路（二細胞モデル：内外抵抗等仮定）</text>
+
+<rect class="o-1" x="18" y="102" width="168" height="114" rx="10"/>
+<text class="t-o1" x="62" y="124" style="font-size:14px">正常心筋</text>
+<text class="t-note" x="46" y="144">細胞内: −90 mV</text>
+<text class="t-note" x="46" y="162">膜電位 Vm: −90 mV</text>
+
+<rect class="o-2" x="268" y="102" width="188" height="114" rx="10"/>
+<text class="t-o2" x="322" y="124" style="font-size:14px">虚血心筋</text>
+<text class="t-note" id="inj-k-txt" x="278" y="144">細胞外K⁺↑ → 脱分極</text>
+<text class="t-note" id="inj-vm-txt" x="278" y="162">細胞内 −76 (Vm −62 mV)</text>
+
+<rect class="s-plain" x="186" y="178" width="82" height="24" rx="4"/>
+<text class="t-note" x="190" y="216">ギャップ結合</text>
+
+<text class="t-o1" x="48" y="68" style="font-size:13px">細胞外: 0 mV (＋)</text>
+<text class="t-o2" id="inj-vout-txt" x="278" y="68" style="font-size:13px">細胞外: −14 mV (−)</text>
+
+<path id="inj-loop" class="o-3-line" d="M34 190 V78 H442 V190 H34 Z"/>
+<path id="inj-arr-top" class="o-3-solid" d="M234 72 l10 6 -10 6 z"/>
+<path id="inj-arr-bot" class="o-3-solid" d="M228 184 l-10 6 10 6 z"/>
+
+<text class="t-o3" id="inj-cur-top" x="114" y="50" style="font-size:12px">細胞外電流：正常 → 虚血（抵抗Rで電位降下）</text>
+<text class="t-o3" id="inj-cur-bot" x="92" y="238" style="font-size:12px">細胞内電流：虚血(−76 mV) → ギャップ結合 → 正常(−90 mV)</text>
+
+<rect class="s-data" x="12" y="252" width="448" height="60" rx="8"/>
+<text class="t-key" x="24" y="274" style="font-size:13px">ポイント：電位差 ΔVm = <tspan id="inj-dvm">28</tspan> mV → TQ基線低下</text>
+<text class="t-note" x="24" y="294">閉回路に流れる細胞外電流の行き先(虚血側)がオームの法則で陰性になる。</text>
+
+<rect class="s-plain" x="472" y="10" width="276" height="24" rx="4"/>
+<text class="t-bold" x="484" y="27" style="font-size:13px">B. 体表ECG上の記録波形</text>
+<rect class="s-plain" x="472" y="44" width="276" height="202" rx="8"/>
+<line class="s-grid" x1="486" y1="138" x2="736" y2="138"/>
+<text class="t-note" x="488" y="130">真の0電位</text>
+<line id="inj-tq-line" class="o-2-line s-dash" x1="486" y1="178" x2="736" y2="178"/>
+<text class="t-o2" id="inj-tq-lbl" x="488" y="198" style="font-size:12px">低下したTQ基線（拡張期寄与）</text>
+<path id="inj-ecg-path" class="s-line-key" d=""/>
+<path id="inj-ste-bar" class="s-line-warn" d=""/>
+<text class="t-warn" id="inj-ste-lbl" x="626" y="108" style="font-size:12px">見かけST上昇</text>
+
+<rect class="s-warn" x="472" y="252" width="276" height="60" rx="8"/>
+<text class="t-warn" id="inj-total-txt" x="484" y="274" style="font-size:13px">記録上のST上昇：+4.2 mm</text>
+<text class="t-note" id="inj-split-txt" x="484" y="294">拡張期TQ低下 +2.8 mm ＋ 収縮期 +1.4 mm</text>
+</svg>
+</div>
+</div>
+
+<h3 class="sh">2.2 冠動脈閉塞部位 → 前額面STベクトル＆12誘導（＋V4R・V7–V9）連動シミュレーター</h3>
+<p>責任冠動脈やびまん性心膜炎を切り替えると、<strong>単一のSTベクトル</strong>が12誘導それぞれの「カメラの向き」からどう観察され、どこにST上昇と鏡像性ST低下が現れるかを一目で確認できます<span class="cite">(Wagner, Circulation 2009. <a href="https://pubmed.ncbi.nlm.nih.gov/19228819/">PMID: 19228819</a>、Bischof, Am J Emerg Med 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/26542793/">PMID: 26542793</a>)</span>。</p>
+
+<div class="sim-card">
+<div class="preset-bar" role="group" aria-label="冠動脈閉塞・心膜炎シナリオ" id="vec-presets">
+<button type="button" class="btn-chip" data-vec="rca" aria-pressed="true">RCA近位部（下壁＋右室）</button>
+<button type="button" class="btn-chip" data-vec="lcx" aria-pressed="false">LCX / 純後壁閉塞</button>
+<button type="button" class="btn-chip" data-vec="lad" aria-pressed="false">LAD近位部（前壁・高位側壁）</button>
+<button type="button" class="btn-chip" data-vec="lmca" aria-pressed="false">LMCA / 広範心内膜下虚血</button>
+<button type="button" class="btn-chip" data-vec="peri" aria-pressed="false">急性心膜炎（びまん性）</button>
+</div>
+
+<div class="sim-grid sim-grid-vec">
+<div class="fig-frame">
+<svg class="fig" id="vec-svg" viewBox="0 0 380 300" role="img" aria-labelledby="vec-t">
+<title id="vec-t">前額面6軸（Cabrera配列）におけるSTベクトルと鏡像性ST低下の関係</title>
+<circle class="s-plain" cx="190" cy="150" r="110"/>
+<line class="s-grid" x1="80" y1="150" x2="300" y2="150"/>
+<line class="s-grid" x1="190" y1="40" x2="190" y2="260"/>
+<line class="s-grid" x1="95" y1="95" x2="285" y2="205"/>
+<line class="s-grid" x1="285" y1="95" x2="95" y2="205"/>
+<line class="s-grid" x1="135" y1="55" x2="245" y2="245"/>
+<line class="s-grid" x1="245" y1="55" x2="135" y2="245"/>
+<text class="t-note" x="306" y="154">I (0°)</text>
+<text class="t-note" x="288" y="94">aVL (−30°)</text>
+<text class="t-note" x="40" y="94">aVR (−150°)</text>
+<text class="t-note" x="242" y="258">II (+60°)</text>
+<text class="t-note" x="174" y="276">aVF (+90°)</text>
+<text class="t-note" x="96" y="258">III (+120°)</text>
+<text class="t-note" x="16" y="24">右(R) ← → 左(L)</text>
+<g id="vec-arrow-group"></g>
+</svg>
+</div>
+
+<div>
+<div class="lead-grid" id="lead-grid" aria-label="12誘導および追加誘導のST偏位プレビュー"></div>
+</div>
+</div>
+
+<div class="readout" id="vec-readout" aria-live="polite">
+<div class="readout-h" id="vec-readout-h">解説</div>
+<p class="small" id="vec-readout-body"></p>
+</div>
+</div>
+</section>
+
+
+
+
+<section id="sec-calc" aria-labelledby="sec-calc-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7" /><path d="M11 18H8a2 2 0 0 1-2-2V9" /></svg><span class="ch-no">ツール 3</span><h2 id="sec-calc-h">定量鑑別カリキュレーター（リアルタイムSVG連動）</h2></div>
+<p>二次性ST上昇や微細前壁梗塞・心膜炎の鑑別に用いる主要3基準を、ベッドサイドで数値を動かしながら検証できます。各基準の<strong>適用除外条件と感度の限界</strong>を同時に表示します。</p>
+
+<div class="sim-card">
+<div class="tab-bar" role="tablist" aria-label="定量基準の選択">
+<button type="button" class="btn-chip" role="tab" id="tab-sgar" aria-selected="true" aria-controls="panel-sgar">A. 修正Sgarbossa（LBBB・ペーシング）</button>
+<button type="button" class="btn-chip" role="tab" id="tab-4var" aria-selected="false" aria-controls="panel-4var">B. Smith/Driver 4変数式（前壁STEMI vs BER）</button>
+<button type="button" class="btn-chip" role="tab" id="tab-other" aria-selected="false" aria-controls="panel-other">C. LVH・心膜炎・たこつぼクイック判定</button>
+</div>
+
+
+<div class="tab-panel" id="panel-sgar" role="tabpanel" aria-labelledby="tab-sgar">
+<div class="sim-grid">
+<div class="ctrl-panel">
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" id="sg-c1"><span><strong>基準1（一致性ST上昇）</strong>: 陽性QRSの任意1誘導以上で ST上昇 ≥ 1 mm</span></label>
+<label class="chk-item"><input type="checkbox" id="sg-c2"><span><strong>基準2（一致性ST低下）</strong>: V1〜V3の任意1誘導以上で ST低下 ≥ 1 mm</span></label>
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sg-s">基準3：陰性QRSのS波深さ (mm)</label><span class="ctrl-val" id="sg-s-v">16.0 mm</span></div>
+<input id="sg-s" type="range" min="4" max="35" step="0.5" value="16">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sg-st">基準3：同誘導の不一致ST上昇 (mm)</label><span class="ctrl-val" id="sg-st-v">4.5 mm</span></div>
+<input id="sg-st" type="range" min="0" max="10" step="0.25" value="4.5">
+</div>
+</div>
+<div class="ecg-paper">
+<svg class="fig" id="sgar-svg" viewBox="0 0 420 220" role="img" aria-labelledby="sgar-t">
+<title id="sgar-t">修正Sgarbossa基準3（ST/S比）のリアルタイム波形</title>
+<line class="s-grid" x1="20" y1="100" x2="400" y2="100"/>
+<path id="sgar-path" class="ecg-trace" d=""/>
+<g id="sgar-ann"></g>
+</svg>
+</div>
+</div>
+<div class="readout" id="sgar-out" aria-live="polite" style="margin-block-start:1rem;"></div>
+</div>
+
+
+<div class="tab-panel" id="panel-4var" role="tabpanel" aria-labelledby="tab-4var" hidden>
+<div class="sim-grid">
+<div class="ctrl-panel">
+<p class="toc-heading">手順1：適用除外チェック（1つでも該当すれば式を使わずSTEMI/OMIとして対応）</p>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" class="f4-excl"><span>上に凸または直線状のST上昇／ST上昇 &gt; 5 mm</span></label>
+<label class="chk-item"><input type="checkbox" class="f4-excl"><span>下壁ST低下合計 ≥ 1 mm または 前壁ST低下</span></label>
+<label class="chk-item"><input type="checkbox" class="f4-excl"><span>異常Q波 または 終末QRS歪み (TQRSD)</span></label>
+<label class="chk-item"><input type="checkbox" class="f4-excl"><span>LVH または LBBB・心室ペーシング合併</span></label>
+</div>
+<p class="toc-heading" style="margin-block-start:0.5rem;">手順2：4変数の入力</p>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="f4-qtc">QTc-B（Bazett補正QT間隔, ms）</label><span class="ctrl-val" id="f4-qtc-v">430 ms</span></div>
+<input id="f4-qtc" type="range" min="340" max="520" step="2" value="430">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="f4-qrsv2">QRSV2（V2誘導のR+S総振幅, mm）</label><span class="ctrl-val" id="f4-qrsv2-v">14.0 mm</span></div>
+<input id="f4-qrsv2" type="range" min="4" max="35" step="0.5" value="14">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="f4-rv4">RV4（V4誘導のR波高, mm）</label><span class="ctrl-val" id="f4-rv4-v">8.0 mm</span></div>
+<input id="f4-rv4" type="range" min="0" max="30" step="0.5" value="8">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="f4-ste">STE60V3（V3誘導 J点後60msのST上昇, mm）</label><span class="ctrl-val" id="f4-ste-v">2.5 mm</span></div>
+<input id="f4-ste" type="range" min="0" max="5" step="0.25" value="2.5">
+</div>
+</div>
+<div class="readout" id="f4-out" aria-live="polite"></div>
+</div>
+</div>
+
+
+<div class="tab-panel" id="panel-other" role="tabpanel" aria-labelledby="tab-other" hidden>
+<div class="sim-grid">
+<div class="ctrl-panel">
+<p class="toc-heading">LVH における ST / R-S振幅比（Armstrong 2012）</p>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="lvh-r">当該誘導 R波高 (mm)</label><span class="ctrl-val" id="lvh-r-v">2.0 mm</span></div>
+<input id="lvh-r" type="range" min="0" max="15" step="0.5" value="2">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="lvh-s">当該誘導 S波深さ (mm)</label><span class="ctrl-val" id="lvh-s-v">14.0 mm</span></div>
+<input id="lvh-s" type="range" min="2" max="35" step="0.5" value="14">
+</div>
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="lvh-st">当該誘導 J点ST上昇 (mm)</label><span class="ctrl-val" id="lvh-st-v">4.5 mm</span></div>
+<input id="lvh-st" type="range" min="0" max="10" step="0.25" value="4.5">
+</div>
+<hr style="border:none;border-block-start:1.5px solid var(--border-subtle);margin:0.25rem 0;">
+<p class="toc-heading">心膜炎 vs 下壁STEMI / BER ＆ たこつぼ</p>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" id="oth-avl"><span>下壁ST上昇に <strong>aVL誘導のST低下</strong> がある（Bischof 2016）</span></label>
+<label class="chk-item"><input type="checkbox" id="oth-v6"><span><strong>V6誘導の ST/T比 ≥ 0.25</strong>（Ginzton 1982）</span></label>
+<label class="chk-item"><input type="checkbox" id="oth-tako"><span>発症6h以内・<strong>aVR ST低下 ≥1.0 mm かつ V1 ST上昇 ≥1.5 mmなし</strong>（Kosuge 2010）</span></label>
+</div>
+</div>
+<div class="readout" id="other-out" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</section>
+
+
+
+
+<section id="sec-hatw" aria-labelledby="sec-hatw-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg><span class="ch-no">図解 4</span><h2 id="sec-hatw-h">若年者の正常高T波 vs 超急性期T波（HATW）・終末QRS歪み（TQRSD）</h2></div>
+<p>多施設前向き研究（2,457例）で「T波の絶対的な高さ（95パーセンタイル超）」は心筋梗塞診断にほとんど寄与せず<span class="cite">(Koechlin, Ann Emerg Med 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36774205/">PMID: 36774205</a>)</span>、17〜24歳健常男性の91%は男性型早期再分極を呈します<span class="cite">(Surawicz, J Am Coll Cardiol 2002. <a href="https://pubmed.ncbi.nlm.nih.gov/12446073/">PMID: 12446073</a>)</span>。見極めの本質は<strong>「高さ」ではなく「QRSに対する量感（Bulk）・対称性・終末QRS歪み（TQRSD）」</strong>にあります。</p>
+
+<figure id="fig-hatw-cmp">
+<div class="fig-frame">
+<svg class="fig" viewBox="0 0 760 326" role="img" aria-labelledby="fhc-t">
+<title id="fhc-t">同じ高さのT波における正常高T波・超急性期T波（HATW）・高カリウム血症テント状T波の形態比較</title>
+<rect class="s-plain" x="12" y="10" width="736" height="24" rx="4"/>
+<text class="t-label" x="24" y="27">比較の前提：3波形とも T波の高さ h は同じ — 違うのは「QRSとの釣り合い・面積（Bulk）・対称性」</text>
+<rect class="o-1" x="12" y="44" width="236" height="270" rx="8"/>
+<text class="t-o1" x="24" y="66" style="font-size:13px">① 若年者の正常高T波・BER</text>
+<text class="t-note" x="24" y="84">「背が高いT波」（均衡）</text>
+<line class="s-grid" x1="24" y1="184" x2="236" y2="184"/>
+<line class="s-grid" x1="24" y1="108" x2="236" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="196" y="104">高さ h</text>
+<path class="o-1-line" d="M26 184 H42 Q48 174 54 184 H64 L70 192 L78 102 L90 226 L104 176 H128 Q162 152 178 108 Q188 144 198 184 H232"/>
+<text class="t-note" x="24" y="242">・QRSも大きく釣合が良い</text>
+<text class="t-note" x="24" y="260">・非対称（緩上昇→急下降）</text>
+<text class="t-note" x="24" y="278">・J点ノッチ・深いS波あり</text>
+<text class="t-o1" x="24" y="298" style="font-size:12px">→ 面積は相対的に小さい</text>
+
+<rect class="o-2" x="262" y="44" width="236" height="270" rx="8"/>
+<text class="t-o2" x="274" y="66" style="font-size:13px">② 超急性期T波（HATW）</text>
+<text class="t-note" x="274" y="84">「QRSに比し太ったT波」</text>
+<line class="s-grid" x1="274" y1="184" x2="486" y2="184"/>
+<line class="s-grid" x1="274" y1="108" x2="486" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="446" y="104">高さ h</text>
+<path class="o-2" d="M342 184 Q388 32 454 184 Z" fill-opacity="0.35"/>
+<path class="o-2-line" d="M276 184 H292 Q298 174 304 184 H314 L320 190 L328 134 L336 196 L344 176 Q388 40 454 184 H484"/>
+<text class="t-note" x="274" y="242">・QRSに対し不釣り合いに大</text>
+<text class="t-note" x="274" y="260">・基部が広く対称性が増す</text>
+<text class="t-note" x="274" y="278">・ST直線化・T波と一体化</text>
+<text class="t-o2" x="274" y="298" style="font-size:12px">→ 面積（Bulk）が極大</text>
+
+<rect class="o-5" x="512" y="44" width="236" height="270" rx="8"/>
+<text class="t-o5" x="524" y="66" style="font-size:13px">③ 高K血症テント状T波</text>
+<text class="t-note" x="524" y="84">「尖って基部が狭いT波」</text>
+<line class="s-grid" x1="524" y1="184" x2="736" y2="184"/>
+<line class="s-grid" x1="524" y1="108" x2="736" y2="108" stroke-dasharray="3 3"/>
+<text class="t-note" x="696" y="104">高さ h</text>
+<path class="o-5-line" d="M526 184 H538 Q544 180 550 184 H562 L568 192 L578 124 L592 200 L604 184 H628 L652 108 L676 184 H734"/>
+<text class="t-note" x="524" y="242">・基部が狭く鋭い（pinched）</text>
+<text class="t-note" x="524" y="260">・びまん性に出現しやすい</text>
+<text class="t-note" x="524" y="278">・P波平坦化・PR/QRS延長</text>
+<text class="t-o5" x="524" y="298" style="font-size:12px">→ QT短縮傾向</text>
+</svg>
+<div class="fig-legend">
+<span><i class="sw sw-o1"></i>正常高T波・良性早期再分極（BER）</span>
+<span><i class="sw sw-o2"></i>超急性期T波（網掛け＝大きいT波面積）</span>
+<span><i class="sw sw-o5"></i>高カリウム血症（参考）</span>
+</div>
+</div>
+<figcaption>図1: 同一の高さ h における正常高T波・超急性期T波（HATW）・高カリウム血症テント状T波の形態比較（模式図。Mills, J Am Coll Cardiol 2026. PMID: 42663357、Meyers, JACC Adv 2025. PMID: 40892623）。</figcaption>
+</figure>
+
+
+<figure id="fig-tqrsd">
+<div class="fig-frame">
+<svg class="fig" viewBox="0 0 760 278" role="img" aria-labelledby="ftq-t">
+<title id="ftq-t">V2・V3誘導における良性早期再分極（BER）と終末QRS歪み（TQRSD）の3パターン比較</title>
+<rect class="s-plain" x="12" y="10" width="736" height="24" rx="4"/>
+<text class="t-label" x="24" y="27">終末QRS歪み（TQRSD）の定義：V2またはV3誘導で「S波」と「J波（ノッチ/スラー）」の両方が消失</text>
+<rect class="o-1" x="12" y="44" width="236" height="222" rx="8"/>
+<text class="t-o1" x="24" y="66" style="font-size:13px">① S波が明瞭に残存</text>
+<text class="t-note" x="24" y="84">TQRSD 陰性（BERに多い）</text>
+<line class="s-grid" x1="24" y1="150" x2="236" y2="150"/>
+<path class="o-1-line" d="M26 150 H66 L74 160 L84 96 L96 206 L112 138 Q144 128 168 106 Q190 128 206 150 H232"/>
+<text class="t-o1" x="80" y="224" style="font-size:12px">深いS波あり</text>
+<text class="t-note" x="24" y="246">J波がなくてもS波があれば陰性</text>
+
+<rect class="o-1" x="262" y="44" width="236" height="222" rx="8"/>
+<text class="t-o1" x="274" y="66" style="font-size:13px">② S波消失・J波が残存</text>
+<text class="t-note" x="274" y="84">TQRSD 陰性（BERで観察あり）</text>
+<line class="s-grid" x1="274" y1="150" x2="486" y2="150"/>
+<path class="o-1-line" d="M276 150 H316 L324 158 L336 90 L352 138 L358 124 L366 134 Q396 126 420 104 Q442 126 458 150 H482"/>
+<circle class="s-line-key" cx="358" cy="130" r="10" fill="none"/>
+<text class="t-key" x="348" y="114" style="font-size:12px">J波(ノッチ)</text>
+<text class="t-note" x="274" y="224">Lee 2016: BER 171例中、V2は</text>
+<text class="t-note" x="274" y="242">1例、V3は16例でS波なし（全例J波あり）</text>
+
+<rect class="s-warn" x="512" y="44" width="236" height="222" rx="8"/>
+<text class="t-warn" x="524" y="66" style="font-size:13px">③ S波・J波とも消失</text>
+<text class="t-warn" x="524" y="84" style="font-size:12px">TQRSD 陽性（BERをほぼ否定）</text>
+<line class="s-grid" x1="524" y1="158" x2="736" y2="158"/>
+<path class="s-line-warn" d="M526 158 H564 L572 166 L584 102 L600 136 C630 112 670 114 704 158 H732"/>
+<circle class="s-line-warn" cx="600" cy="136" r="10" fill="none"/>
+<text class="t-warn" x="614" y="108" style="font-size:12px">基線に戻らずSTへ</text>
+<text class="t-warn" x="524" y="224" style="font-size:12px">BER 0/171例（特異度 100%）</text>
+<text class="t-note" x="524" y="242">95% CI 97.8–100%（vs BER）</text>
+</svg>
+<div class="fig-legend">
+<span><i class="sw sw-o1"></i>TQRSD陰性（S波またはJ波が残存）</span>
+<span><i class="sw sw-warn"></i>TQRSD陽性（S波・J波ともに消失）</span>
+</div>
+</div>
+<figcaption>図2: V2・V3誘導における良性早期再分極（BER）と終末QRS歪み（TQRSD）の3パターン（模式図。Lee, Am J Emerg Med 2016. PMID: 27658331）。</figcaption>
+</figure>
+
+</section>
+
+
+
+
+<section id="sec-quiz" aria-labelledby="sec-quiz-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg><span class="ch-no">ツール 5</span><h2 id="sec-quiz-h">実践ビジュアル判別トレーニング（全5問）</h2></div>
+<p>救急外来の典型的な迷いどころを5問の精密SVG心電図で訓練します。選択肢をクリックすると、電気生理学的根拠と一次文献に基づくフィードバックが表示されます。</p>
+
+<div class="quiz-card" id="quiz-root">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+<span class="tag tag-data" id="quiz-progress">問 1 / 5</span>
+<span class="small muted" id="quiz-score">正答数: 0 / 0</span>
+</div>
+<h3 id="quiz-case-title">症例読み込み中...</h3>
+<p class="small" id="quiz-case-desc"></p>
+<div class="ecg-paper">
+<svg class="fig" id="quiz-svg" viewBox="0 0 600 200" role="img" aria-labelledby="quiz-svg-t">
+<title id="quiz-svg-t">判別トレーニング用心電図波形</title>
+<g id="quiz-grid"></g>
+<g id="quiz-waves"></g>
+</svg>
+</div>
+<div class="quiz-opts" id="quiz-opts"></div>
+<div class="readout" id="quiz-fb" hidden aria-live="polite">
+<div class="readout-h" id="quiz-fb-h"></div>
+<p class="small" id="quiz-fb-body"></p>
+</div>
+<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+<button type="button" class="btn-chip" id="quiz-prev">前の問題</button>
+<button type="button" class="btn-chip" id="quiz-next">次の問題</button>
+<button type="button" class="btn-chip" id="quiz-reset">最初からやり直す</button>
+</div>
+</div>
+</section>
+
+
+
+
+<section id="sec-triage" aria-labelledby="sec-triage-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /><path d="M21 12h1" /><path d="M18.5 4.5 18 5" /><path d="M2 12h1" /><path d="M12 2v1" /><path d="m4.929 4.929.707.707" /><path d="M12 12v6" /></svg><span class="ch-no">ツール 6</span><h2 id="sec-triage-h">救急初療 2軸トリアージ ＆ ベッドサイド確認表</h2></div>
+<p>目の前の患者に当てはまる所見にチェックを入れると、<strong>「重症度」×「冠閉塞の確からしさ」</strong>の該当象限と、待てない初療アクション・相談先が自動で強調されます（概念図・臨床的推論）。</p>
+
+<div class="sim-card">
+<div class="ctrl-panel">
+<p class="toc-heading">患者の状態チェック（複数選択可）</p>
+<div class="sim-grid">
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="sev"><span>ショック・低酸素・意識障害・致死的不整脈あり</span></label>
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="noncor"><span>胸背部裂痛・血圧左右差・心嚢液・大動脈弁逆流（解離/タンポナーデ疑い）</span></label>
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="noncor"><span>高度高K血症（サイン波/QRS延長）・深部体温低下・局所神経脱落症状</span></label>
+</div>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="aco"><span>STEMI基準 / 修正Sgarbossa陽性 / de Winter・Swirl・Aslanger・後壁MI</span></label>
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="aco"><span>下壁ST上昇＋aVL ST低下、またはTQRSD陽性、または経時ECG動的変化</span></label>
+<label class="chk-item"><input type="checkbox" class="tr-chk" data-axis="rv"><span>下壁ST上昇あり（V3R・V4R記録・右室梗塞の硝酸薬禁忌チェック）</span></label>
+</div>
+</div>
+</div>
+
+<div class="triage-matrix" aria-label="2軸評価マトリクス">
+<div class="triage-quad" id="tq-1">
+<span class="tag pri-high">① 重症度：高 × 冠閉塞：高</span>
+<h4>即時蘇生 ＋ 緊急PCI・補助循環（ICU/CCU連携）</h4>
+<p class="small">ABC安定化・除細動準備と並列で緊急カテ室起動。FMC-to-device ≤90分（転送≤120分）。広範前壁・右室梗塞・機械的合併症に警戒。</p>
+</div>
+<div class="triage-quad" id="tq-2">
+<span class="tag pri-high">② 重症度：高 × 冠閉塞：非典型/非冠動脈</span>
+<h4>非冠動脈性緊急症の並列除外・即時治療</h4>
+<p class="small"><strong>抗血栓薬・血栓溶解薬を投与する前に</strong>POCUS・血ガス(K⁺)・造影CT/頭部CTで大動脈解離・心タンポナーデ・劇症型心筋炎・広範肺塞栓・頭蓋内出血を除外。除外後の超高リスクNSTE-ACSは即時CAG(&lt;2h)。</p>
+</div>
+<div class="triage-quad" id="tq-3">
+<span class="tag tag-data">③ 重症度：低 × 冠閉塞：高</span>
+<h4>緊急冠動脈造影（バイオマーカーを待たない）</h4>
+<p class="small">安定して見えても突然心室細動に移行しうる。トロポニン結果を待たず循環器内科へ連絡。日本ではたこつぼ・VSA疑いでも持続ST上昇時はCAGで閉塞除外を優先。</p>
+</div>
+<div class="triage-quad" id="tq-4">
+<span class="tag tag-reason">④ 重症度：低 × 冠閉塞：境界/低</span>
+<h4>並列経過観察（見直し期限 0/1h または 0/2h）</h4>
+<p class="small">過去ECG比較・V3R–V4R/V7–V9・5〜15分ごとの経時ECG・POCUS・hs-cTn推移を並列実行。動的変化や新規RWMAが出たら直ちに③へ。帰宅は症状消失・経時ECG不変・CDP陰性・安全管理4項目すべて達成後のみ。</p>
+</div>
+</div>
+<div class="readout" id="triage-alert" hidden aria-live="polite"></div>
+</div>
+
+<div class="tbl">
+<table>
+<caption>表: 救急外来ベッドサイド読影・初療の4ステップ確認表</caption>
+<thead><tr><th scope="col">順序</th><th scope="col">最初に確認すること</th><th scope="col">行動・相談トリガー</th></tr></thead>
+<tbody>
+<tr><td>1. 0〜10分</td><td>意識・ABC、致死的不整脈、来院10分以内の12誘導心電図</td><td>不安定時は蘇生最優先。STEMI・OMI等価ならトロポニンを待たず循環器内科へ連絡</td></tr>
+<tr><td>2. QRSと他波形</td><td>J点・F波・Osborn波・アーチファクト → QRS幅 ≥120 ms（LBBB/ペーシング）・LVH電位</td><td>LBBB/ペーシングは修正Sgarbossa評価（陰性でも約2割見逃し注意）。LVHはST/R-S比と過去比較</td></tr>
+<tr><td>3. 分布と鏡像</td><td>冠動脈領域一致、対側性ST低下（下壁はaVL）、HATWの量感（Bulk）・TQRSD、de Winter等</td><td>上に凹でも閉塞否定不可。下壁＋aVL低下やTQRSD陽性は心膜炎・BERと決めつけず緊急CAG相談</td></tr>
+<tr><td>4. 並列追加評価</td><td>過去ECG、V3R–V4R/V7–V9、5〜15分経時ECG（電極貼付維持）、POCUS、血ガスK⁺・体温</td><td>動的変化・新規RWMAで即時相談。右室梗塞は硝酸薬禁忌、大動脈解離・頭蓋内出血は抗血栓薬禁忌</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+
+
+
+<section id="sec-refs" aria-labelledby="sec-refs-h">
+<div class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg><span class="ch-no">文献</span><h2 id="sec-refs-h">主要根拠文献（PubMed照合済み）</h2></div>
+<ol class="reflist">
+<li><div class="ref-bib">Mills NL et al. Fifth Universal Definition of Myocardial Infarction (2026). <i>J Am Coll Cardiol</i>. 2026. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/42663357/">42663357</a></div></li>
+<li><div class="ref-bib">Rao SV et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes. <i>Circulation</i>. 2025. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/40014670/">40014670</a></div></li>
+<li><div class="ref-bib">Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. <i>Eur Heart J</i>. 2023. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/37622654/">37622654</a></div></li>
+<li><div class="ref-bib">Kimura K et al. JCS 2018 Guideline on Diagnosis and Treatment of Acute Coronary Syndrome. <i>Circ J</i>. 2019. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/30930428/">30930428</a></div></li>
+<li><div class="ref-bib">Kléber AG et al. Mechanism and time course of S-T and T-Q segment changes during acute regional myocardial ischemia in the pig heart. <i>Circ Res</i>. 1978. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/639183/">639183</a></div></li>
+<li><div class="ref-bib">Smith SW et al. Upwardly concave ST segment morphology is common in acute left anterior descending coronary occlusion. <i>J Emerg Med</i>. 2006. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/16798159/">16798159</a></div></li>
+<li><div class="ref-bib">Meyers HP et al. Validation of the modified Sgarbossa criteria for acute coronary occlusion in LBBB. <i>Am Heart J</i>. 2015. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/26678648/">26678648</a></div></li>
+<li><div class="ref-bib">Dodd KW et al. Electrocardiographic Diagnosis of Acute Coronary Occlusion MI in Ventricular Paced Rhythm Using the Modified Sgarbossa Criteria. <i>Ann Emerg Med</i>. 2021. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/34172301/">34172301</a></div></li>
+<li><div class="ref-bib">Armstrong EJ et al. Electrocardiographic criteria for ST-elevation MI in patients with LVH. <i>Am J Cardiol</i>. 2012. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/22738872/">22738872</a></div></li>
+<li><div class="ref-bib">Bischof JE et al. ST depression in lead aVL differentiates inferior ST-elevation MI from pericarditis. <i>Am J Emerg Med</i>. 2016. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/26542793/">26542793</a></div></li>
+<li><div class="ref-bib">Witting MD et al. Evaluation of Spodick's Sign and Other Electrocardiographic Findings as Indicators of STEMI and Pericarditis. <i>J Emerg Med</i>. 2020. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/32222321/">32222321</a></div></li>
+<li><div class="ref-bib">Driver BE et al. A new 4-variable formula to differentiate normal variant ST elevation in V2–V4 from subtle LAD occlusion. <i>J Electrocardiol</i>. 2017. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/28460689/">28460689</a></div></li>
+<li><div class="ref-bib">Meyers HP et al. Hyperacute T Waves Are Specific for Occlusion Myocardial Infarction, Even Without Diagnostic ST-Segment Elevation. <i>JACC Adv</i>. 2025. DOI: <a href="https://doi.org/10.1016/j.jacadv.2025.102120">10.1016/j.jacadv.2025.102120</a>. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/40892623/">40892623</a></div></li>
+<li><div class="ref-bib">Koechlin L et al. Hyperacute T Wave in the Early Diagnosis of Acute Myocardial Infarction. <i>Ann Emerg Med</i>. 2023. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/36774205/">36774205</a></div></li>
+<li><div class="ref-bib">Surawicz B et al. Prevalence of male and female patterns of early ventricular repolarization in normal ECG. <i>J Am Coll Cardiol</i>. 2002. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/12446073/">12446073</a></div></li>
+<li><div class="ref-bib">Lee DH et al. Terminal QRS distortion is present in anterior MI but absent in early repolarization. <i>Am J Emerg Med</i>. 2016. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/27658331/">27658331</a></div></li>
+<li><div class="ref-bib">Kosuge M et al. Simple and accurate electrocardiographic criteria to differentiate takotsubo cardiomyopathy from anterior acute MI. <i>J Am Coll Cardiol</i>. 2010. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/20510222/">20510222</a></div></li>
+</ol>
+</section>
+
+
+<footer class="doc-footer">
+<p>アイコン: Lucide(ISC License)、Tabler Icons(MIT License)</p>
+<p>配色: デジタル庁デザインシステム(@digital-go-jp/design-tokens、MIT)、カラーユニバーサルデザイン推奨配色セット(制作:カラーユニバーサルデザイン推奨配色セット制作委員会)、Material Design 3</p>
+</footer>
+</main>
+</div>
+
+<dialog id="ds-dialog" class="ds-dialog" closedby="any" aria-labelledby="ds-title">
+  <form method="dialog" class="ds-form">
+    <div class="ds-head">
+      <h2 id="ds-title" class="ds-title">表示設定</h2>
+      <button type="submit" class="ds-btn ds-btn-secondary" value="close">閉じる</button>
+    </div>
+    <div class="ds-body">
+      <fieldset class="ds-group">
+        <legend>デザインシステム配色</legend>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="dads">デジタル庁（DADS）標準</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="academic">CUD 推奨配色（学術・色覚配慮）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material">Material Design 3（ティール）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material-blue">Material Design 3（Google ブルー）</label>
+        <label class="ds-option"><input type="radio" name="ds-theme" value="material-neutral">Material Design 3（ブルー・ニュートラル）</label>
+      </fieldset>
+      <fieldset class="ds-group">
+        <legend>外観モード（ライト / ダーク）</legend>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="auto"><span data-ds-auto-label>システム連動</span></label>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="light">ライト固定</label>
+        <label class="ds-option"><input type="radio" name="ds-mode" value="dark">ダーク固定</label>
+      </fieldset>
+    </div>
+    <div class="ds-foot">
+      <button type="submit" class="ds-btn ds-btn-primary" value="done">完了</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  /* 変更しない */
+  /* 表示設定ダイアログ: 選んだ時点で反映・保存する（avs-clinical-guide.html と同じ動作）。
+     「閉じる」「完了」、Esc、背景クリックで閉じる。別タブでの変更にも追従する。 */
+  (() => {
+    const KEY = 'dwk-display';
+    const root = document.documentElement;
+    const dialog = document.getElementById('ds-dialog');
+    const opener = document.querySelector('.ds-open');
+    if (!dialog || !opener) return;
+    const form = dialog.querySelector('form');
+    const autoLabel = dialog.querySelector('[data-ds-auto-label]');
+    const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+
+    const load = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return {
+          theme: ['dads', 'academic', 'material', 'material-blue', 'material-neutral'].includes(s.theme) ? s.theme : (root.dataset.theme || 'dads'),
+          mode: ['auto', 'light', 'dark'].includes(s.mode) ? s.mode : (root.dataset.colorMode || 'auto'),
+        };
+      } catch (e) {
+        return { theme: root.dataset.theme || 'dads', mode: root.dataset.colorMode || 'auto' };
+      }
+    };
+    const apply = (s) => {
+      root.dataset.theme = s.theme;
+      root.dataset.colorMode = s.mode;
+      form.elements['ds-theme'].value = s.theme;
+      form.elements['ds-mode'].value = s.mode;
+    };
+    const updateAutoLabel = () => {
+      autoLabel.textContent = `システム連動（現在：${darkQuery.matches ? 'ダーク' : 'ライト'}）`;
+    };
+
+    apply(load());
+    updateAutoLabel();
+    darkQuery.addEventListener('change', updateAutoLabel);
+
+    form.addEventListener('change', () => {
+      const s = { theme: form.elements['ds-theme'].value, mode: form.elements['ds-mode'].value };
+      apply(s);
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 保存できない環境では今回の表示のみ */ }
+    });
+    addEventListener('storage', (e) => { if (e.key === KEY) apply(load()); });
+
+    opener.addEventListener('click', () => dialog.showModal());
+    /* closedby="any" 非対応ブラウザ向けの背景クリックで閉じる処理 */
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => opener.focus());
+  })();
+</script>
+<script>
+/* 目次: 表示中の章を aria-current で示し、スマホの目次バーに章名を出す。リンクを押したらスマホの目次を閉じる。変更しない */
+(() => {
+  try {
+    const links = [...document.querySelectorAll('.toc-nav a[href^="#"], .toc-m-body a[href^="#"]')];
+    const bar = document.querySelector('.toc-m'), cur = bar && bar.querySelector('.cur');
+    links.forEach((a) => a.addEventListener('click', () => { if (bar) bar.open = false; }));
+    const ids = [...new Set(links.map((a) => a.getAttribute('href').slice(1)))].filter((id) => document.getElementById(id));
+    const mark = (id) => {
+      links.forEach((a) => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      const a = links.find((l) => l.getAttribute('href') === '#' + id);
+      if (cur) cur.textContent = a ? '/ ' + (a.lastElementChild || a).textContent.trim() : '';
+    };
+    if (!('IntersectionObserver' in window) || !ids.length) return;
+    const vis = {};
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { vis[e.target.id] = e.isIntersecting; });
+      const first = ids.find((id) => vis[id]); if (first) mark(first);
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    ids.forEach((id) => io.observe(document.getElementById(id)));
+  } catch (e) { /* 目次の強調は補助機能。失敗しても本文は読める */ }
+})();
+/* 印刷時は補足欄(details.deep)を開いて出力する。変更しない */
+window.addEventListener('beforeprint', () => document.querySelectorAll('details.deep').forEach((d) => { d.open = true; }));
+</script>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, text = null) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== null) n.textContent = text;
+    return n;
+  };
+
+  /* ------------------------------------------------------------------------
+     Helper: draw precision ECG millimeter grid inside an SVG <g>
+     1 mm = 8 px, 5 mm = 40 px
+     ------------------------------------------------------------------------ */
+  function drawGrid(g, w, h, step = 8, major = 40) {
+    g.innerHTML = '';
+    for (let x = 0; x <= w; x += step) {
+      g.appendChild(el('line', { x1: x, y1: 0, x2: x, y2: h, class: x % major === 0 ? 'ecg-major' : 'ecg-minor' }));
+    }
+    for (let y = 0; y <= h; y += step) {
+      g.appendChild(el('line', { x1: 0, y1: y, x2: w, y2: y, class: y % major === 0 ? 'ecg-major' : 'ecg-minor' }));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     SECTION 1: REAL-TIME ECG MORPHOLOGY & MIMIC SIMULATOR
+     ------------------------------------------------------------------------ */
+  const mm = 8; // 8 px per mm
+  const baseY = 180;
+
+  const PRESETS = {
+    normal:        { r: 10, s: 4, ste: 0,   th: 4.5, tw: 0.45, pr: 0,    notch: false, convex: false, name: '正常波形', tag: '正常範囲', warn: false, desc: 'QRS振幅に見合った非対称T波（緩やかに上昇し急峻に下降）。ST部分は基線とほぼ水平です。' },
+    hatw:          { r: 6,  s: 2, ste: 1.0, th: 11,  tw: 1.05, pr: 0,    notch: false, convex: false, name: '超急性期T波（HATW / 早期LAD閉塞）', tag: '急性冠閉塞を強く疑う', warn: true, desc: 'T波の高さだけでなく、QRS振幅に対するT波の面積（Bulk）と対称性が著しく増大しています。STEMI基準未達でも緊急評価・5〜15分後の反復ECGが必要です（Meyers 2025）。' },
+    'stemi-convex':{ r: 7,  s: 0, ste: 4.0, th: 8.5, tw: 0.90, pr: 0,    notch: false, convex: true,  name: '典型STEMI（上に凸＋TQRSD）', tag: '緊急再灌流対象', warn: true, desc: 'S波もJ波も消失した終末QRS歪み（TQRSD）から上に凸のST上昇へ直結しています。バイオマーカーを待たずに緊急カテーテル室へ連絡します。' },
+    'stemi-concave':{ r: 6.5, s: 1.5, ste: 2.5, th: 8.5, tw: 0.88, pr: 0, notch: false, convex: false, name: '早期LAD閉塞（上に凹型）', tag: '上に凹でも閉塞否定不可', warn: true, desc: '急性LAD閉塞の43%はV2〜V6すべてが上に凹の形態を示します（Smith 2006）。R波減高・T波の太さ・対側性ST低下・経時変化を必ず確認します。' },
+    ber:           { r: 14, s: 10, ste: 1.75, th: 11, tw: 0.42, pr: 0,  notch: true,  convex: false, name: '若年男性 正常高T波・良性早期再分極（BER）', tag: '正常亜型寄り（経時・過去比較要）', warn: false, desc: 'T波は11 mmと高いものの、QRS振幅（R+S=24 mm）も大きく釣合が取れ、J点ノッチと非対称T波を保っています。ただし胸痛持続時は過去ECG・15分後再検で不変を確認します。' },
+    pericarditis:  { r: 11, s: 4, ste: 2.0, th: 5.5, tw: 0.50, pr: -1.0, notch: false, convex: false, name: '急性心膜炎（びまん性上に凹＋PR低下）', tag: 'aVLのST低下がないか必ず確認', warn: false, desc: 'PR部分低下と上に凹のST上昇を示します。下壁ST上昇を伴う場合はaVL誘導のST低下がないことを最優先で確認します（Bischof 2016）。' },
+    lvh:           { r: 3,  s: 22, ste: 2.0, th: 5.5, tw: 0.50, pr: 0,  notch: false, convex: false, name: '左室肥大（V1〜V3の二次性ST上昇）', tag: '二次性変化の範囲（ST/QRS比 8%）', warn: false, desc: '深いS波（22 mm）に対する+2 mmのST上昇（比8%）は二次性の適切な不一致の範囲です。ST/R-S比 ≥25%や過去ECGからの新規変化があれば虚血合併を疑います（Armstrong 2012）。' },
+    brugada:       { r: 7.5, s: 1, ste: 3.0, th: -3.5, tw: 0.60, pr: 0, notch: false, convex: true,  name: 'Brugada Type 1（coved型：V1–V2限局）', tag: '失神・発熱時の心室細動リスク', warn: true, desc: 'J点≥2 mmから下降傾斜し陰性T波へ移行します。対側性ST低下を欠く点がSTEMIとの違いです。失神歴は緊急循環器相談、発熱誘発の無症状例は積極的解熱＋連続モニターを行います。' },
+    hyperk:        { r: 9,  s: 5, ste: 0.25, th: 11, tw: 0.25, pr: 0,   notch: false, convex: false, name: '高カリウム血症（テント状T波）', tag: '血ガスK⁺を即時確認', warn: true, desc: 'T波の高さは11 mmですが基部が狭く鋭く尖り（pinched）、P波の平坦化を伴います。びまん性に出現し、進行すると偽性梗塞パターンやサイン波へ移行します。' },
+  };
+
+  const slR = document.getElementById('sl-r');
+  const slS = document.getElementById('sl-s');
+  const slSte = document.getElementById('sl-ste');
+  const slTh = document.getElementById('sl-th');
+  const slTw = document.getElementById('sl-tw');
+  const slPr = document.getElementById('sl-pr');
+  const chkNotch = document.getElementById('chk-notch');
+  const chkConvex = document.getElementById('chk-convex');
+  const chkGhost = document.getElementById('chk-ghost');
+
+  drawGrid(document.getElementById('sim-ecg-grid'), 600, 280);
+
+  function buildBeatPath(cfg, ox = 40) {
+    const y0 = baseY;
+    const prY = y0 - cfg.pr * mm;
+    const rY = y0 - cfg.r * mm;
+    const sY = y0 + cfg.s * mm;
+    const jY = y0 - cfg.ste * mm;
+    const tPeakY = y0 - cfg.th * mm;
+    const pAmp = cfg.tw <= 0.28 && cfg.th >= 8 ? 0.5 * mm : 1.8 * mm; // flattened P in hyperK
+
+    const p1 = ox + 40, pMid = ox + 64, p2 = ox + 88;
+    const qX = ox + 124, rX = ox + 138, sX = ox + 154, jX = ox + 168;
+    const tWidth = 70 + cfg.tw * 120; // wide for HATW, narrow for hyperK
+    const sym = Math.min(0.95, Math.max(0.28, cfg.tw));
+    // Asymmetric normal: peak around 68% of T duration; symmetric HATW/hyperK: peak around 50%
+    const peakFrac = cfg.tw <= 0.30 ? 0.50 : (0.72 - 0.24 * Math.min(1, (sym - 0.35) / 0.7));
+    const tStart = jX + (cfg.convex ? 8 : (cfg.tw <= 0.30 ? 48 : 26));
+    const tEnd = Math.min(548, tStart + tWidth);
+    const tPeakX = tStart + (tEnd - tStart) * peakFrac;
+
+    let d = `M 20 ${y0} H ${p1} Q ${pMid} ${y0 - pAmp * 2} ${p2} ${prY} H ${qX}`;
+    d += ` L ${qX + 6} ${y0 + 6} L ${rX} ${rY}`;
+    if (cfg.s > 0.25) {
+      d += ` L ${sX} ${sY} L ${jX} ${jY}`;
+    } else {
+      // No S wave
+      d += ` L ${jX} ${jY}`;
+    }
+    if (cfg.notch) {
+      d += ` L ${jX + 7} ${jY - 8} L ${jX + 14} ${jY + 2}`;
+    }
+    const stStart = cfg.notch ? jX + 14 : jX;
+
+    // ST to T curve
+    if (cfg.th < 0) {
+      // Coved Brugada or inverted T
+      const c1x = stStart + (tPeakX - stStart) * 0.4;
+      const c1y = cfg.convex ? jY - 4 : (jY + tPeakY) * 0.5;
+      d += ` C ${c1x} ${c1y}, ${tPeakX - 24} ${tPeakY}, ${tPeakX} ${tPeakY}`;
+      d += ` Q ${(tPeakX + tEnd) / 2} ${tPeakY * 0.4 + y0 * 0.6} ${tEnd} ${y0}`;
+    } else if (cfg.tw <= 0.30) {
+      // Peaked narrow hyperK tented T
+      d += ` H ${tStart} L ${tPeakX} ${tPeakY} L ${tEnd} ${y0}`;
+    } else if (cfg.convex) {
+      // Convex dome ST-T fusion
+      const domeY = Math.min(jY, tPeakY) - 6;
+      d += ` C ${stStart + 28} ${domeY}, ${tPeakX + 20} ${domeY}, ${tEnd} ${y0}`;
+    } else {
+      // Concave or Bulky HATW
+      const c1x = stStart + (tPeakX - stStart) * (cfg.tw > 0.75 ? 0.25 : 0.62);
+      const c1y = cfg.tw > 0.75 ? tPeakY - 6 : jY;
+      const c2x = tPeakX - (tPeakX - stStart) * (cfg.tw > 0.75 ? 0.35 : 0.15);
+      const c2y = tPeakY;
+      d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tPeakX} ${tPeakY}`;
+      const d1x = tPeakX + (tEnd - tPeakX) * (cfg.tw > 0.75 ? 0.42 : 0.28);
+      d += ` C ${d1x} ${tPeakY}, ${tEnd - 12} ${y0 - 4}, ${tEnd} ${y0}`;
+    }
+    d += ` H 580`;
+
+    // Area polygon from jX to tEnd above baseline (for positive T)
+    let areaD = '';
+    let relArea = 0;
+    if (cfg.th > 0) {
+      const idx = d.indexOf(`L ${jX} ${jY}`);
+      if (idx !== -1) {
+        const sub = d.slice(idx + (`L ${jX} ${jY}`).length, d.lastIndexOf(' H 580'));
+        areaD = `M ${jX} ${y0} L ${jX} ${jY}${sub} L ${tEnd} ${y0} Z`;
+      }
+      const qrsAmp = Math.max(1, cfg.r + cfg.s);
+      const approxArea = (tEnd - jX) / mm * (Math.max(0, cfg.th) * (cfg.tw > 0.75 ? 0.68 : cfg.tw <= 0.30 ? 0.42 : 0.48) + Math.max(0, cfg.ste) * 0.3);
+      relArea = approxArea / qrsAmp;
+    }
+    return { d, areaD, relArea, jX, jY, tPeakX, tPeakY, tEnd };
+  }
+
+  let activePreset = 'hatw';
+
+  function updateWaveSim(presetKey = null) {
+    if (presetKey && PRESETS[presetKey]) {
+      activePreset = presetKey;
+      const p = PRESETS[presetKey];
+      slR.value = p.r; slS.value = p.s; slSte.value = p.ste;
+      slTh.value = p.th; slTw.value = p.tw; slPr.value = p.pr;
+      chkNotch.checked = p.notch; chkConvex.checked = p.convex;
+      document.querySelectorAll('#wave-presets .btn-chip').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.preset === presetKey ? 'true' : 'false');
+      });
+    } else {
+      activePreset = null;
+      document.querySelectorAll('#wave-presets .btn-chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    }
+
+    const cfg = {
+      r: parseFloat(slR.value),
+      s: parseFloat(slS.value),
+      ste: parseFloat(slSte.value),
+      th: parseFloat(slTh.value),
+      tw: parseFloat(slTw.value),
+      pr: parseFloat(slPr.value),
+      notch: chkNotch.checked,
+      convex: chkConvex.checked,
+    };
+
+    document.getElementById('val-r').textContent = `${cfg.r.toFixed(1)} mm`;
+    document.getElementById('val-s').textContent = `${cfg.s.toFixed(1)} mm`;
+    document.getElementById('val-ste').textContent = `${cfg.ste >= 0 ? '+' : ''}${cfg.ste.toFixed(2)} mm`;
+    document.getElementById('val-th').textContent = `${cfg.th >= 0 ? '+' : ''}${cfg.th.toFixed(1)} mm`;
+    document.getElementById('val-tw').textContent = `${cfg.tw.toFixed(2)}`;
+    document.getElementById('val-pr').textContent = `${cfg.pr >= 0 ? '+' : ''}${cfg.pr.toFixed(2)} mm`;
+
+    const res = buildBeatPath(cfg);
+    const ghost = buildBeatPath(PRESETS.normal);
+
+    const pathEl = document.getElementById('sim-ecg-path');
+    const ghostEl = document.getElementById('sim-ecg-ghost');
+    const areaEl = document.getElementById('sim-ecg-area');
+    const annEl = document.getElementById('sim-ecg-ann');
+
+    pathEl.setAttribute('d', res.d);
+    ghostEl.setAttribute('d', chkGhost.checked ? ghost.d : '');
+    areaEl.setAttribute('d', res.areaD);
+
+    const qrs = cfg.r + cfg.s;
+    const stRatio = qrs > 0 ? (cfg.ste / qrs) * 100 : 0;
+    const tqrsd = cfg.s <= 0.25 && !cfg.notch && cfg.ste >= 1.0;
+
+    // Determine alert level
+    let isWarn = false;
+    let headline = '';
+    let body = '';
+    if (activePreset && PRESETS[activePreset]) {
+      const p = PRESETS[activePreset];
+      isWarn = p.warn;
+      headline = `${p.name} — ${p.tag}`;
+      body = p.desc;
+    } else {
+      if (tqrsd) {
+        isWarn = true;
+        headline = '終末QRS歪み（TQRSD）陽性 — 急性前壁LAD閉塞を強く示唆';
+        body = 'S波とJ波（ノッチ）の双方が消失し、R波下降脚が基線に戻らずST部分へ移行しています（Lee 2016: BERに対し特異度100%）。';
+      } else if (cfg.convex && cfg.ste >= 1.5 && cfg.th < 0) {
+        isWarn = true;
+        headline = 'Brugada Type 1 様波形（coved型ST上昇＋陰性T波）';
+        body = 'V1〜V2に限局し対側性ST低下を欠くならBrugada型を鑑別します。失神歴や発熱の有無を確認してください。';
+      } else if (cfg.convex && cfg.ste >= 1.5) {
+        isWarn = true;
+        headline = '上に凸のST上昇 — 急性貫壁性虚血（STEMI）を強く疑う';
+        body = '上に凸のST上昇は冠動脈閉塞の特異度が高い所見です。直ちに12誘導の分布と対側性ST低下を確認し、循環器内科へ相談します。';
+      } else if (cfg.tw <= 0.30 && cfg.th >= 8) {
+        isWarn = true;
+        headline = '基部が狭く鋭いテント状T波 — 高カリウム血症を優先除外';
+        body = 'びまん性分布・P波平坦化・QRS幅延長を確認し、血液ガスで即時K⁺値を測定します。';
+      } else if (res.relArea >= 6.0 || (cfg.tw >= 0.80 && cfg.th >= 7 && qrs <= 12)) {
+        isWarn = true;
+        headline = 'QRSに対して不釣り合いに太ったT波（HATW様）— 早期冠閉塞を警戒';
+        body = 'T波の絶対高よりもQRSとの相対面積（Bulk）と対称性が大きい状態です。胸痛持続時は5〜15分後の反復ECGとPOCUSで動的変化を追跡します。';
+      } else if (cfg.pr <= -0.5 && cfg.ste >= 1.0 && !cfg.convex) {
+        isWarn = false;
+        headline = 'PR低下＋上に凹のST上昇 — 急性心膜炎を示唆（aVL ST低下の除外必須）';
+        body = 'びまん性で対側性ST低下（特にaVL）がなければ心膜炎寄りです。ただしaVLにST低下があれば下壁STEMIを優先します。';
+      } else if (stRatio >= 25 && cfg.ste >= 1.5) {
+        isWarn = true;
+        headline = 'ST/QRS振幅比 ≥ 25% — 二次性変化の範囲を超えた不釣り合いなST上昇';
+        body = '深いS波に伴うLVHやLBBBでも、QRS振幅に対するST上昇比が25%以上なら急性虚血合併を強く疑います（Armstrong 2012 / Meyers 2015）。';
+      } else {
+        isWarn = false;
+        headline = '均衡の取れた波形・二次性または正常亜型寄り（単独で除外不可）';
+        body = 'QRS振幅とT波・ST上昇のバランスは保たれています。ただし上に凹の形態単独では早期LAD閉塞の43%を見逃しうるため、症状持続時は経時ECGで変化がないことを確認します。';
+      }
+    }
+
+    pathEl.setAttribute('class', isWarn ? 'ecg-trace-warn' : 'ecg-trace');
+    const ro = document.getElementById('wave-readout');
+    ro.classList.toggle('is-warn', isWarn);
+    document.getElementById('wave-readout-h').textContent = headline;
+    document.getElementById('wave-readout-body').textContent = body;
+
+    document.getElementById('kpi-qrs').textContent = `${qrs.toFixed(1)} mm`;
+    const kSt = document.getElementById('kpi-stqrs');
+    kSt.textContent = `${stRatio.toFixed(1)} %`;
+    kSt.className = 'kpi-num ' + (stRatio >= 25 && cfg.ste >= 1 ? 'is-warn' : 'is-key');
+
+    const kBulk = document.getElementById('kpi-bulk');
+    kBulk.textContent = res.relArea.toFixed(1);
+    kBulk.className = 'kpi-num ' + (res.relArea >= 6.0 ? 'is-warn' : 'is-key');
+
+    const kTq = document.getElementById('kpi-tqrsd');
+    kTq.textContent = tqrsd ? '陽性 (S・Jとも消失)' : '陰性';
+    kTq.className = 'kpi-num ' + (tqrsd ? 'is-warn' : 'is-key');
+
+    // Annotations on SVG
+    annEl.innerHTML = '';
+    annEl.appendChild(el('circle', { cx: res.jX, cy: res.jY, r: 4, class: isWarn ? 's-line-warn' : 's-line-key' }));
+    annEl.appendChild(el('text', { x: res.jX - 18, y: Math.max(18, res.jY - 12), class: 't-note', style: 'font-size:12px' }, 'J点'));
+    if (tqrsd) {
+      annEl.appendChild(el('circle', { cx: res.jX, cy: res.jY, r: 12, class: 's-line-warn', fill: 'none' }));
+      annEl.appendChild(el('text', { x: res.jX + 16, y: Math.max(22, res.jY - 8), class: 't-warn', style: 'font-size:12px' }, 'TQRSD'));
+    }
+    annEl.appendChild(el('text', { x: 26, y: 22, class: 't-note' }, '1小目盛 = 1 mm (0.1 mV) ／ 1大目盛 = 5 mm'));
+  }
+
+  document.querySelectorAll('#wave-presets .btn-chip').forEach(btn => {
+    btn.addEventListener('click', () => updateWaveSim(btn.dataset.preset));
+  });
+  [slR, slS, slSte, slTh, slTw, slPr, chkNotch, chkConvex, chkGhost].forEach(inp => {
+    inp.addEventListener('input', () => updateWaveSim(null));
+    inp.addEventListener('change', () => updateWaveSim(null));
+  });
+  updateWaveSim('hatw');
+
+  /* ------------------------------------------------------------------------
+     SECTION 2A: INJURY CURRENT CIRCUIT SIMULATOR
+     ------------------------------------------------------------------------ */
+  const slIsch = document.getElementById('sl-isch');
+  const chkSys = document.getElementById('chk-sys');
+
+  function updateInjury() {
+    const pct = parseFloat(slIsch.value);
+    const dVm = Math.round(pct * 0.35); // 0 to 35 mV depolarization (Vm -90 to -55)
+    const vmI = -90 + dVm;
+    const vOutI = -(dVm / 2); // equal Ri/Ro model
+    const vInI = -90 + (dVm / 2);
+
+    document.getElementById('val-isch').textContent = `${pct}% (Vm = ${vmI} mV)`;
+    document.getElementById('inj-vm-txt').textContent = `細胞内 ${vInI.toFixed(0)} (Vm ${vmI} mV)`;
+    document.getElementById('inj-vout-txt').textContent = `細胞外: ${vOutI.toFixed(1)} mV ${dVm > 0 ? '(−)' : '(±0)'}`;
+    document.getElementById('inj-dvm').textContent = `${dVm}`;
+    document.getElementById('inj-cur-bot').textContent = `細胞内電流：虚血(${vInI.toFixed(0)} mV) → ギャップ結合 → 正常(−90 mV)`;
+
+    const showFlow = dVm > 0 ? '1' : '0.2';
+    ['inj-loop', 'inj-arr-top', 'inj-arr-bot'].forEach(id => {
+      document.getElementById(id).style.opacity = showFlow;
+    });
+    document.getElementById('inj-loop').setAttribute('stroke-width', (1.5 + pct / 45).toFixed(2));
+
+    const diaMm = (pct / 100) * 3.5;
+    const sysMm = chkSys.checked ? (pct / 100) * 1.8 : 0;
+    const totMm = diaMm + sysMm;
+
+    const zeroY = 138;
+    const tqY = zeroY + diaMm * 12;
+    const stY = zeroY - sysMm * 12;
+
+    const tqLine = document.getElementById('inj-tq-line');
+    tqLine.setAttribute('y1', tqY); tqLine.setAttribute('y2', tqY);
+    document.getElementById('inj-tq-lbl').setAttribute('y', Math.min(236, tqY + 18));
+
+    const ecgD = `M 486 ${tqY} H 514 Q 522 ${tqY - 12} 530 ${tqY} H 542 L 548 ${tqY + 8} L 555 ${zeroY - 38} L 564 ${tqY + 14} L 574 ${stY} H 616 Q 638 ${stY - 22} 664 ${tqY} H 736`;
+    document.getElementById('inj-ecg-path').setAttribute('d', ecgD);
+
+    const bar = document.getElementById('inj-ste-bar');
+    if (totMm > 0.1) {
+      bar.setAttribute('d', `M 604 ${tqY - 2} V ${stY + 2} M 598 ${stY + 9} L 604 ${stY + 1} L 610 ${stY + 9}`);
+    } else {
+      bar.setAttribute('d', '');
+    }
+    document.getElementById('inj-ste-lbl').textContent = totMm > 0.1 ? `見かけST +${totMm.toFixed(1)}mm` : 'ST偏位なし';
+    document.getElementById('inj-total-txt').textContent = `記録上のST上昇：+${totMm.toFixed(1)} mm`;
+    document.getElementById('inj-split-txt').textContent = `拡張期TQ低下 +${diaMm.toFixed(1)} mm ＋ 収縮期 +${sysMm.toFixed(1)} mm`;
+  }
+  slIsch.addEventListener('input', updateInjury);
+  chkSys.addEventListener('change', updateInjury);
+  updateInjury();
+
+  /* ------------------------------------------------------------------------
+     SECTION 2B: 12-LEAD VECTOR & RECIPROCAL CHANGE LAB
+     ------------------------------------------------------------------------ */
+  const VEC_SCENARIOS = {
+    rca: {
+      angle: 105, len: 88, warn: true,
+      title: '右冠動脈（RCA）近位部閉塞 — 下壁STEMI＋右室梗塞警戒',
+      body: 'STベクトルが下方・やや右方（+105°）を向くため、III > II・aVFでST上昇が生じ、正反対のaVL（−30°）に鋭敏な鏡像性ST低下が出現します（Bischof 2016: 急性心膜炎との鑑別で感度100%・特異度100%）。必ずV3R・V4Rを記録し、右室梗塞合併時は硝酸薬を回避します。',
+      leads: { I:-0.8, II:2.2, III:3.5, aVR:-0.8, aVL:-2.2, aVF:2.8, V1:0.5, V2:-0.5, V3:0, V4:0, V5:0, V6:0, V4R:1.5, 'V7–9':0.2 }
+    },
+    lcx: {
+      angle: 20, len: 64, warn: true,
+      title: '左回旋枝（LCX）/ 純後壁閉塞 — 標準12誘導の死角',
+      body: 'STベクトルが後方・側壁へ向くため、前胸部V1〜V3では鏡像変化として孤立性ST低下のみが見え、NSTEMIと誤認されやすい典型パターンです（NSTEMIの25.5%に完全閉塞）。直ちに背側部誘導V7〜V9を記録して ≥0.5 mmのST上昇を捉えます。',
+      leads: { I:0.8, II:0.6, III:0, aVR:-0.5, aVL:0.8, aVF:0.2, V1:-1.5, V2:-2.2, V3:-1.8, V4:-0.5, V5:0.8, V6:1.2, V4R:0, 'V7–9':1.6 }
+    },
+    lad: {
+      angle: -15, len: 82, warn: true,
+      title: '左前下行枝（LAD）近位部閉塞 — 前壁・高位側壁STEMI',
+      body: 'STベクトルが前方・左上方へ向くため、V1〜V4およびI・aVLでST上昇し、下壁誘導（II・III・aVF）に鏡像性ST低下が現れやすくなります（心尖部まで回り込むwrapped LADでは下壁も上昇しうる）。',
+      leads: { I:1.5, II:-1.2, III:-2.0, aVR:0.8, aVL:2.0, aVF:-1.6, V1:1.5, V2:4.0, V3:3.8, V4:2.5, V5:0.8, V6:0, V4R:0, 'V7–9':0 }
+    },
+    lmca: {
+      angle: -145, len: 85, warn: true,
+      title: '左主幹部（LMCA）/ 広範心内膜下虚血 — 広範ST低下＋aVR上昇',
+      body: '左室全周性の心内膜下虚血により、合成ベクトルが左室内腔・右肩方向（aVR）へ向かいます。多数の体表誘導で広範なST低下、aVRでST上昇を認め、血行動態不安定時は即時CAG・補助循環を視野に緊急相談します。',
+      leads: { I:-1.8, II:-2.2, III:-1.5, aVR:2.2, aVL:-1.0, aVF:-2.0, V1:0.5, V2:-1.0, V3:-2.0, V4:-2.8, V5:-2.5, V6:-2.2, V4R:0, 'V7–9':-1.0 }
+    },
+    peri: {
+      angle: 45, len: 62, warn: false,
+      title: '急性心膜炎 — びまん性上に凹ST上昇＋PR低下（鏡像性ST低下なし）',
+      body: '心外膜下心筋のびまん性炎症のため、STベクトルは心尖部方向（+45°）へ向かい、aVRとV1を除く広範な誘導で上に凹のST上昇とPR低下を生じます。aVLのST低下を欠く点が下壁STEMIとの決定的な鑑別点です。',
+      leads: { I:1.4, II:1.8, III:1.2, aVR:-1.5, aVL:0.8, aVF:1.5, V1:-0.4, V2:1.2, V3:1.5, V4:1.8, V5:1.6, V6:1.4, V4R:0, 'V7–9':0.5 },
+      prDep: true
+    }
+  };
+
+  function miniLeadSvg(st, prDep = false) {
+    const y0 = 32;
+    const jY = y0 - st * 5.2;
+    const prY = prDep ? y0 + (st < -0.5 ? -3.5 : 3.5) : y0;
+    const cls = st >= 1.0 ? 's-line-warn' : (st <= -0.8 ? 's-line-key' : 'o-1-line');
+    const tY = st >= 1.0 ? jY - 6 : (st <= -0.8 ? jY + 5 : y0 - 8);
+    const d = `M 4 ${y0} H 14 Q 18 ${y0 - 5} 22 ${prY} H 28 L 32 ${y0 - 17} L 36 ${y0 + 7} L 40 ${jY} Q 52 ${tY} 64 ${y0} H 78`;
+    return `<svg class="fig" viewBox="0 0 82 54" aria-hidden="true"><line x1="2" y1="${y0}" x2="80" y2="${y0}" stroke="var(--border-subtle)" stroke-width="1"/><path d="${d}" class="${cls}" stroke-width="2" fill="none"/></svg>`;
+  }
+
+  function updateVec(key) {
+    const sc = VEC_SCENARIOS[key];
+    document.querySelectorAll('#vec-presets .btn-chip').forEach(b => {
+      b.setAttribute('aria-pressed', b.dataset.vec === key ? 'true' : 'false');
+    });
+    const rad = (sc.angle * Math.PI) / 180;
+    const x2 = 190 + Math.cos(rad) * sc.len;
+    const y2 = 150 + Math.sin(rad) * sc.len;
+
+    const g = document.getElementById('vec-arrow-group');
+    g.innerHTML = '';
+    g.appendChild(el('line', { x1: 190, y1: 150, x2: x2.toFixed(1), y2: y2.toFixed(1), class: sc.warn ? 's-line-warn' : 'o-3-line', 'stroke-width': '3.5' }));
+    const a1 = rad + Math.PI * 0.85, a2 = rad - Math.PI * 0.85;
+    const pts = `${x2.toFixed(1)},${y2.toFixed(1)} ${(x2 + Math.cos(a1) * 14).toFixed(1)},${(y2 + Math.sin(a1) * 14).toFixed(1)} ${(x2 + Math.cos(a2) * 14).toFixed(1)},${(y2 + Math.sin(a2) * 14).toFixed(1)}`;
+    g.appendChild(el('polygon', { points: pts, class: sc.warn ? 's-warn' : 'o-3-solid' }));
+    g.appendChild(el('text', { x: 16, y: 288, class: sc.warn ? 't-warn' : 't-o3', style: 'font-size:12px' }, `合成STベクトル角：${sc.angle > 0 ? '+' : ''}${sc.angle}°`));
+
+    const grid = document.getElementById('lead-grid');
+    grid.innerHTML = '';
+    const order = ['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6','V4R','V7–9'];
+    order.forEach(ld => {
+      const v = sc.leads[ld] ?? 0;
+      const div = document.createElement('div');
+      div.className = 'lead-cell' + (v >= 1.0 ? ' ste' : (v <= -0.8 ? ' std' : ''));
+      const sign = v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1);
+      div.innerHTML = `<div class="lead-top"><span>${ld}</span><span>${sign}mm</span></div>${miniLeadSvg(v, !!sc.prDep)}`;
+      grid.appendChild(div);
+    });
+
+    const ro = document.getElementById('vec-readout');
+    ro.classList.toggle('is-warn', sc.warn);
+    document.getElementById('vec-readout-h').textContent = sc.title;
+    document.getElementById('vec-readout-body').textContent = sc.body;
+  }
+
+  document.querySelectorAll('#vec-presets .btn-chip').forEach(btn => {
+    btn.addEventListener('click', () => updateVec(btn.dataset.vec));
+  });
+  updateVec('rca');
+
+  /* ------------------------------------------------------------------------
+     SECTION 3: QUANTITATIVE CALCULATORS (3 TABS)
+     ------------------------------------------------------------------------ */
+  const tabs = document.querySelectorAll('#sec-calc [role="tab"]');
+  tabs.forEach(t => {
+    t.addEventListener('click', () => {
+      tabs.forEach(x => {
+        const sel = x === t;
+        x.setAttribute('aria-selected', sel ? 'true' : 'false');
+        document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
+      });
+    });
+  });
+
+  // Tab A: Modified Sgarbossa
+  const sgC1 = document.getElementById('sg-c1');
+  const sgC2 = document.getElementById('sg-c2');
+  const sgS = document.getElementById('sg-s');
+  const sgSt = document.getElementById('sg-st');
+  function updateSgar() {
+    const s = parseFloat(sgS.value), st = parseFloat(sgSt.value);
+    document.getElementById('sg-s-v').textContent = `${s.toFixed(1)} mm`;
+    document.getElementById('sg-st-v').textContent = `${st.toFixed(2)} mm`;
+    const ratio = st / s;
+    const c3 = st >= 1.0 && ratio >= 0.25;
+    const pos = sgC1.checked || sgC2.checked || c3;
+
+    const base = 100;
+    const sY = Math.min(205, base + s * 3.8);
+    const stY = Math.max(22, base - st * 8.5);
+    const d = `M 24 ${base} H 80 L 96 ${base - 14} L 122 ${sY} L 154 ${stY} H 224 Q 268 ${stY - 26} 312 ${base} H 396`;
+    const pEl = document.getElementById('sgar-path');
+    pEl.setAttribute('d', d);
+    pEl.setAttribute('class', c3 ? 'ecg-trace-warn' : 'o-4-line');
+
+    const ann = document.getElementById('sgar-ann');
+    ann.innerHTML = '';
+    ann.appendChild(el('text', { x: 24, y: 26, class: c3 ? 't-warn' : 't-o4', style: 'font-size:13px' }, `ST/S比 = ${(ratio * 100).toFixed(1)}%（閾値 ≥ 25%）`));
+    ann.appendChild(el('text', { x: 24, y: 46, class: 't-note' }, c3 ? '過剰不一致（基準3 陽性）' : '適切な不一致の範囲（基準3 陰性）'));
+
+    const out = document.getElementById('sgar-out');
+    out.classList.toggle('is-warn', pos);
+    out.innerHTML = `
+      <div class="readout-h">${pos ? '修正Sgarbossa基準：陽性（急性冠閉塞を強く示唆）' : '修正Sgarbossa基準：陰性（ただし約2割の見逃しに注意）'}</div>
+      <div class="kpi-strip">
+        <div class="kpi-box"><span class="kpi-label">ST/S比（絶対値）</span><span class="kpi-num ${c3 ? 'is-warn' : 'is-key'}">${(ratio*100).toFixed(1)}%</span></div>
+        <div class="kpi-box"><span class="kpi-label">LBBB精度 (Meyers 2015)</span><span class="kpi-num">感度80% / 特異度99%</span></div>
+        <div class="kpi-box"><span class="kpi-label">ペーシング (Dodd 2021)</span><span class="kpi-num">感度81% / 特異度96%*</span></div>
+      </div>
+      <p class="small">${pos
+        ? '3項目のうち1項目以上を満たすため、STEMIに準じて直ちに緊急冠動脈造影を循環器内科へ相談します。'
+        : '基準は陰性ですが感度は80〜81%であり、約2割の閉塞を見逃しえます。胸痛持続時は経時ECG・POCUS・過去ECG比較を継続してください（*造影対照での特異度は84%）。'}</p>`;
+  }
+  [sgC1, sgC2, sgS, sgSt].forEach(x => { x.addEventListener('input', updateSgar); x.addEventListener('change', updateSgar); });
+  updateSgar();
+
+  // Tab B: Smith/Driver 4-variable formula
+  const f4Excl = document.querySelectorAll('.f4-excl');
+  const f4Qtc = document.getElementById('f4-qtc');
+  const f4Qrs = document.getElementById('f4-qrsv2');
+  const f4Rv4 = document.getElementById('f4-rv4');
+  const f4Ste = document.getElementById('f4-ste');
+  function updateF4() {
+    const qtc = parseFloat(f4Qtc.value), qrsv2 = parseFloat(f4Qrs.value), rv4 = parseFloat(f4Rv4.value), ste = parseFloat(f4Ste.value);
+    document.getElementById('f4-qtc-v').textContent = `${qtc} ms`;
+    document.getElementById('f4-qrsv2-v').textContent = `${qrsv2.toFixed(1)} mm`;
+    document.getElementById('f4-rv4-v').textContent = `${rv4.toFixed(1)} mm`;
+    document.getElementById('f4-ste-v').textContent = `${ste.toFixed(2)} mm`;
+
+    const excluded = [...f4Excl].some(c => c.checked);
+    const val = 0.052 * qtc - 0.151 * qrsv2 - 0.268 * rv4 + 1.062 * ste;
+    const pos = val >= 18.2;
+    const lowStePitfall = ste < 1.0;
+
+    const out = document.getElementById('f4-out');
+    out.classList.toggle('is-warn', excluded || pos);
+    if (excluded) {
+      out.innerHTML = `<div class="readout-h">式の適用除外 — そのまま急性冠閉塞（STEMI/OMI）として緊急評価</div><p class="small">すでに明らかな虚血所見・TQRSD・LVH/LBBBが存在するため、4変数式は適用しません。直ちに緊急循環器相談・並列評価を行ってください。</p>`;
+      return;
+    }
+    out.innerHTML = `
+      <div class="readout-h">${pos ? `4変数スコア = ${val.toFixed(2)}（≥ 18.2：微細LAD閉塞を強く示唆）` : `4変数スコア = ${val.toFixed(2)}（< 18.2：正常亜型/BER寄り）`}</div>
+      <div class="kpi-strip">
+        <div class="kpi-box"><span class="kpi-label">算出スコア</span><span class="kpi-num ${pos ? 'is-warn' : 'is-key'}">${val.toFixed(2)}</span></div>
+        <div class="kpi-box"><span class="kpi-label">カットオフ</span><span class="kpi-num">≥ 18.2</span></div>
+        <div class="kpi-box"><span class="kpi-label">導出成績 (Driver 2017)</span><span class="kpi-num">感度88.8% / 特異度94.7%</span></div>
+      </div>
+      <p class="small">${lowStePitfall ? '<strong>【ピットフォール注意】</strong>STE60V3が1.0 mm未満です。本式はV2〜V3に1 mm以上のST上昇がある症例で導出されており、ST上昇を伴わない純粋なHATW単独期では偽陰性になりえます。' : '導出研究（AUC 0.9686、LR+ 16.9、LR− 0.12）であり外部検証途上です。18.2未満でも胸痛持続時は5〜15分後の経時ECGで追跡してください。'}</p>`;
+  }
+  [...f4Excl, f4Qtc, f4Qrs, f4Rv4, f4Ste].forEach(x => { x.addEventListener('input', updateF4); x.addEventListener('change', updateF4); });
+  updateF4();
+
+  // Tab C: LVH / Pericarditis / Takotsubo
+  const lvhR = document.getElementById('lvh-r'), lvhS = document.getElementById('lvh-s'), lvhSt = document.getElementById('lvh-st');
+  const othAvl = document.getElementById('oth-avl'), othV6 = document.getElementById('oth-v6'), othTako = document.getElementById('oth-tako');
+  function updateOther() {
+    const r = parseFloat(lvhR.value), s = parseFloat(lvhS.value), st = parseFloat(lvhSt.value);
+    document.getElementById('lvh-r-v').textContent = `${r.toFixed(1)} mm`;
+    document.getElementById('lvh-s-v').textContent = `${s.toFixed(1)} mm`;
+    document.getElementById('lvh-st-v').textContent = `${st.toFixed(2)} mm`;
+    const ratio = (st / (r + s)) * 100;
+    const lvhHigh = ratio >= 25;
+    const warn = lvhHigh || othAvl.checked;
+
+    const msgs = [];
+    msgs.push(`<strong>LVH ST/R-S振幅比 = ${ratio.toFixed(1)}%</strong>（R ${r} + S ${s} = ${(r+s).toFixed(1)} mm）：${lvhHigh ? '25%以上であり急性前壁虚血の重畳を強く疑います（Armstrong 2012: 責任病変あり中央値25% vs なし9.2%, p=0.003）。' : '25%未満ですが、これ単独で梗塞は否定できません。過去ECG比較・動的推移・心エコーを併用してください。'}`);
+    if (othAvl.checked) msgs.push('<strong>下壁ST上昇＋aVL ST低下あり</strong>：急性心膜炎より下壁STEMIを極めて強く示唆します（Bischof 2016: 感度100%・特異度100%）。PR低下やSpodick徴候があってもSTEMIとして対応します。');
+    if (othV6.checked) msgs.push('<strong>V6 ST/T比 ≥ 0.25</strong>：良性早期再分極より急性心膜炎を示唆します（Ginzton 1982: 小規模39例）。ただし心筋心膜炎やSTEMI除外は別軸で行います。');
+    if (othTako.checked) msgs.push('<strong>たこつぼ Kosuge基準該当</strong>：発症6h以内で感度91%・特異度96%ですが、<strong>PPVは67%</strong>にとどまります（wrapped LAD閉塞による偽陽性）。日本の実臨床では心電図のみで緊急CAGを省略しません。');
+
+    const out = document.getElementById('other-out');
+    out.classList.toggle('is-warn', warn);
+    out.innerHTML = `<div class="readout-h">${warn ? '急性虚血合併・STEMIを強く警戒' : '判定サマリー'}</div><p class="small">${msgs.join('<br><br>')}</p>`;
+  }
+  [lvhR, lvhS, lvhSt, othAvl, othV6, othTako].forEach(x => { x.addEventListener('input', updateOther); x.addEventListener('change', updateOther); });
+  updateOther();
+
+  /* ------------------------------------------------------------------------
+     SECTION 5: 5-CASE VISUAL QUIZ
+     ------------------------------------------------------------------------ */
+  const QUIZ = [
+    {
+      title: '症例1：26歳男性・発熱38.6℃・安静時胸部違和感',
+      desc: '既往なし。V1–V2にJ点3 mmから下降傾斜して陰性T波へ移行する波形を認め、下壁・側壁に対側性ST低下なし。意識清明・失神歴なし・バイタル安定。',
+      preset: { r: 7.5, s: 1, ste: 3.0, th: -3.5, tw: 0.6, pr: 0, notch: false, convex: true },
+      opts: ['直ちに抗血栓薬＋緊急PCIを起動する', '積極的解熱＋連続ECGモニターを行い、症状・不整脈や解熱後残存時に循環器相談', '若年者の早期再分極としてそのまま帰宅させる', '運動負荷心電図で虚血を除外する'],
+      ans: 1,
+      fb: '発熱により顕在化した無症状のBrugada Type 1（coved型）パターンです。対側性ST低下を欠く点が前壁STEMIとの鑑別点です。まず積極的解熱と連続心電図モニタリングを行い、失神・不整脈出現や解熱後残存時に循環器（不整脈専門）へ相談します。'
+    },
+    {
+      title: '症例2：58歳男性・40分前からの冷汗を伴う前胸部絞扼感',
+      desc: 'V2–V4のST上昇は1.5 mm未満で上に凹だが、QRS振幅が小さく、その中にすっぽり飲み込まれるような幅広く対称的なT波が出現している。初回hs-cTnは陰性。',
+      preset: { r: 5.5, s: 2, ste: 1.0, th: 11.5, tw: 1.05, pr: 0, notch: false, convex: false },
+      opts: ['初回トロポニン陰性・上に凹なので胃炎として経過観察', 'STEMI基準未達なので2時間後のトロポニン再検まで待機', '超急性期T波（HATW）として5〜15分ごとの反復ECG・POCUS・緊急循環器評価を行う', '4変数式を計算し18.2未満なら帰宅させる'],
+      ans: 2,
+      fb: 'QRSに対して不釣り合いに面積が大きく対称的な超急性期T波（HATW）です。Meyers 2025ではSTEMI基準陰性でもHATW陽性例の84%にAMI責任病変がありました。またST上昇が軽微な純粋HATW期は4変数式が偽陰性になりうるため、初回トロポニンを待たず短時間反復ECG・POCUS・緊急循環器評価を行います。'
+    },
+    {
+      title: '症例3：34歳男性・昨日からの吸気時増悪する胸痛（II・III・aVF ST上昇＋aVL 1mm ST低下）',
+      desc: '若年で胸膜痛様だが、II・III・aVFに上に凹のST上昇があり、よく見るとaVL誘導に1.0 mmのST低下を認める。PR低下もわずかに見える。',
+      preset: { r: 10, s: 2, ste: 2.2, th: 7.5, tw: 0.78, pr: -0.5, notch: false, convex: false },
+      opts: ['若年・胸膜痛・PR低下なので急性心膜炎と診断しNSAIDs処方', 'aVL誘導のST低下を重視し、下壁STEMIとして緊急冠動脈造影を相談（V3R・V4R記録）', 'Spodick徴候があればSTEMIを除外できるため確認する', 'コルヒチン開始し48時間後外来フォロー'],
+      ans: 1,
+      fb: '下壁ST上昇にaVLのST低下が伴う場合、急性心膜炎ではなく下壁STEMIを極めて強く示唆します（Bischof 2016: 感度100%・特異度100%）。Spodick徴候はSTEMIの5%にも出現するため（Witting 2020）、PR低下や若年という背景でSTEMIを除外してはいけません。'
+    },
+    {
+      title: '症例4：72歳男性・持続する胸痛と左脚ブロック（QRS幅 148 ms）',
+      desc: 'V2でS波深さ12 mmに対してST上昇が4.0 mm（ST/S比 33%）。過去心電図はなく新規LBBBかは不明。',
+      preset: { r: 1.5, s: 12, ste: 4.0, th: 7.0, tw: 0.75, pr: 0, notch: false, convex: false },
+      opts: ['新規か不明なのでLBBBの二次性変化として経過観察', '修正Sgarbossa基準3（ST≥1mmかつST/S比≥0.25）陽性のため緊急冠動脈造影を相談', '原法Sgarbossaの5 mm未満なので陰性と判定', '左室肥大の電位基準を計算する'],
+      ans: 1,
+      fb: '新規LBBBか否かではなく修正Sgarbossa基準で判定します。S波12 mmに対しST上昇4.0 mm（比33% ≥ 25%）は基準3（過剰な不一致）陽性であり、急性冠閉塞に対して特異度99%（Meyers 2015）と極めて高いため緊急再灌流を前提に循環器へ連絡します。'
+    },
+    {
+      title: '症例5：64歳男性・突然の引き裂かれるような胸背部痛＋下壁ST上昇',
+      desc: '血圧は右腕 158/90 mmHg、左腕 112/64 mmHg。II・III・aVFにST上昇あり。POCUSで大動脈基部拡張と少量の心嚢液を認める。',
+      preset: { r: 9, s: 1, ste: 3.5, th: 8.0, tw: 0.85, pr: 0, notch: false, convex: true },
+      opts: ['下壁STEMI確定として直ちにアスピリン＋P2Y12阻害薬＋ヘパリンを投与', '抗血栓薬を投与する前に造影CTで急性大動脈解離を除外し心臓血管外科へ緊急相談', '右室梗塞合併確認のためニトログリセリンを舌下投与', '血栓溶解療法を優先する'],
+      ans: 1,
+      fb: 'Stanford A型大動脈解離が右冠動脈口へ波及すると下壁STEMIと全く同じST上昇を生じます。抗血栓薬・血栓溶解薬の投与は致死的出血・心タンポナーデを招く禁忌であり、造影CTと心臓血管外科相談を最優先します。'
+    }
+  ];
+
+  let qIdx = 0;
+  const answered = new Map();
+
+  drawGrid(document.getElementById('quiz-grid'), 600, 200);
+
+  function renderQuiz() {
+    const q = QUIZ[qIdx];
+    document.getElementById('quiz-progress').textContent = `問 ${qIdx + 1} / ${QUIZ.length}`;
+    let ok = 0;
+    answered.forEach((choice, idx) => { if (choice === QUIZ[idx].ans) ok++; });
+    document.getElementById('quiz-score').textContent = `正答数: ${ok} / ${answered.size}`;
+    document.getElementById('quiz-case-title').textContent = q.title;
+    document.getElementById('quiz-case-desc').textContent = q.desc;
+
+    const wG = document.getElementById('quiz-waves');
+    wG.innerHTML = '';
+    // Render 2 consecutive beats scaled nicely into y=130 baseline
+    const origBase = 130;
+    const p = q.preset;
+    const makeSmallBeat = (ox) => {
+      const m = 5.5;
+      const prY = origBase - p.pr * m;
+      const rY = origBase - p.r * m;
+      const sY = origBase + p.s * m;
+      const jY = origBase - p.ste * m;
+      const tY = origBase - p.th * m;
+      const tW = 45 + p.tw * 70;
+      const jX = ox + 106;
+      const tEnd = jX + tW;
+      const tPeakX = jX + tW * (p.tw > 0.7 ? 0.50 : 0.66);
+      let d = `M ${ox} ${origBase} H ${ox + 26} Q ${ox + 38} ${origBase - 14} ${ox + 50} ${prY} H ${ox + 72} L ${ox + 77} ${origBase + 4} L ${ox + 86} ${rY}`;
+      if (p.s > 0.25) d += ` L ${ox + 96} ${sY} L ${jX} ${jY}`;
+      else d += ` L ${jX} ${jY}`;
+      if (p.convex && p.th < 0) {
+        d += ` C ${jX + 20} ${jY - 2}, ${tPeakX - 10} ${tY}, ${tPeakX} ${tY} Q ${(tPeakX + tEnd)/2} ${origBase} ${tEnd} ${origBase}`;
+      } else if (p.convex) {
+        const dome = Math.min(jY, tY) - 4;
+        d += ` C ${jX + 18} ${dome}, ${tPeakX + 14} ${dome}, ${tEnd} ${origBase}`;
+      } else {
+        d += ` C ${jX + 16} ${p.tw > 0.75 ? tY - 4 : jY}, ${tPeakX - 18} ${tY}, ${tPeakX} ${tY} C ${tPeakX + 20} ${tY}, ${tEnd - 8} ${origBase - 2}, ${tEnd} ${origBase}`;
+      }
+      d += ` H ${ox + 280}`;
+      return d;
+    };
+    wG.appendChild(el('line', { x1: 10, y1: origBase, x2: 590, y2: origBase, class: 's-grid', 'stroke-dasharray': '4 4' }));
+    wG.appendChild(el('path', { d: makeSmallBeat(20), class: 'ecg-trace' }));
+    wG.appendChild(el('path', { d: makeSmallBeat(300), class: 'ecg-trace' }));
+
+    const optsBox = document.getElementById('quiz-opts');
+    optsBox.innerHTML = '';
+    const chosen = answered.has(qIdx) ? answered.get(qIdx) : null;
+    q.opts.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-opt';
+      b.textContent = `${['A','B','C','D'][i]}. ${txt}`;
+      if (chosen !== null) {
+        if (i === q.ans) b.dataset.state = 'correct';
+        else if (i === chosen) b.dataset.state = 'wrong';
+      }
+      b.addEventListener('click', () => {
+        answered.set(qIdx, i);
+        renderQuiz();
+      });
+      optsBox.appendChild(b);
+    });
+
+    const fb = document.getElementById('quiz-fb');
+    if (chosen !== null) {
+      const right = chosen === q.ans;
+      fb.hidden = false;
+      fb.classList.toggle('is-warn', !right);
+      document.getElementById('quiz-fb-h').textContent = right ? '正解 — 臨床判断の根拠' : `不正解（正答は ${['A','B','C','D'][q.ans]}）— 解説`;
+      document.getElementById('quiz-fb-body').textContent = q.fb;
+    } else {
+      fb.hidden = true;
+    }
+  }
+
+  document.getElementById('quiz-prev').addEventListener('click', () => { qIdx = (qIdx - 1 + QUIZ.length) % QUIZ.length; renderQuiz(); });
+  document.getElementById('quiz-next').addEventListener('click', () => { qIdx = (qIdx + 1) % QUIZ.length; renderQuiz(); });
+  document.getElementById('quiz-reset').addEventListener('click', () => { answered.clear(); qIdx = 0; renderQuiz(); });
+  renderQuiz();
+
+  /* ------------------------------------------------------------------------
+     SECTION 6: 2-AXIS EMERGENCY TRIAGE
+     ------------------------------------------------------------------------ */
+  const trChks = document.querySelectorAll('.tr-chk');
+  function updateTriage() {
+    let sev = false, noncor = false, aco = false, rv = false;
+    trChks.forEach(c => {
+      if (!c.checked) return;
+      if (c.dataset.axis === 'sev') sev = true;
+      if (c.dataset.axis === 'noncor') noncor = true;
+      if (c.dataset.axis === 'aco') aco = true;
+      if (c.dataset.axis === 'rv') rv = true;
+    });
+    const highSev = sev || noncor;
+    const highAco = aco && !noncor;
+
+    ['tq-1','tq-2','tq-3','tq-4'].forEach(id => {
+      const q = document.getElementById(id);
+      q.classList.remove('active', 'warn');
+    });
+    if (highSev && highAco) {
+      document.getElementById('tq-1').classList.add('active', 'warn');
+    } else if (highSev && !highAco) {
+      document.getElementById('tq-2').classList.add('active', 'warn');
+    } else if (!highSev && highAco) {
+      document.getElementById('tq-3').classList.add('active');
+    } else {
+      document.getElementById('tq-4').classList.add('active');
+    }
+
+    const alertBox = document.getElementById('triage-alert');
+    const notes = [];
+    if (noncor) notes.push('<strong>【最優先警告】</strong>大動脈解離・心タンポナーデ・頭蓋内出血・高度高K血症などの非冠動脈性緊急症が疑われます。<strong>抗血栓薬・血栓溶解薬を投与する前に</strong>POCUS・血液ガス・CTで除外し、該当専門科（心臓血管外科・脳神経外科・集中治療科）へ即時相談してください。');
+    if (rv) notes.push('<strong>【右室梗塞注意】</strong>下壁ST上昇では速やかに右側胸部誘導（V3R・V4R）を記録してください。右室梗塞合併例では硝酸薬（ニトログリセリン等）による急激な前負荷低下・ショックが禁忌です。');
+    if (notes.length) {
+      alertBox.hidden = false;
+      alertBox.classList.add('is-warn');
+      alertBox.innerHTML = `<div class="readout-h">追加の安全アラート</div><p class="small">${notes.join('<br>')}</p>`;
+    } else {
+      alertBox.hidden = true;
+    }
+  }
+  trChks.forEach(c => c.addEventListener('change', updateTriage));
+  updateTriage();
+})();
+</script>
+
+</body>
+</html>
