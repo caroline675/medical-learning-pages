@@ -1050,18 +1050,6 @@ svg.fig .ecg-trace-warn { stroke: var(--accent-secondary); stroke-width: 2.75; s
 <p>虚血の進行スライダーを動かすと、細胞外K⁺蓄積による静止膜電位浅化（−90 mV → −55 mV）がギャップ結合を介した閉回路に電流を流し、オームの法則（V = IR）で虚血部細胞外が陰性化してTQ基線が下がる仕組みと、収縮期プラトー短縮による真のST上昇の加算を同時に確認できます<span class="cite">(Kléber, Circ Res 1978. <a href="https://pubmed.ncbi.nlm.nih.gov/639183/">PMID: 639183</a>)</span>。</p>
 
 <div class="sim-card">
-<div class="ctrl-panel">
-<div class="sim-grid">
-<div class="ctrl-row">
-<div class="ctrl-head"><label for="sl-isch">虚血重症度（細胞外K⁺上昇・静止膜電位浅化）</label><span class="ctrl-val" id="val-isch">80% (Vm = −62 mV)</span></div>
-<input id="sl-isch" type="range" min="0" max="100" step="5" value="80">
-</div>
-<div class="chk-list">
-<label class="chk-item"><input type="checkbox" id="chk-sys" checked><span>収縮期傷害電流（ATP感受性K⁺チャネル開口によるプラトー低下・短縮）を加算する</span></label>
-</div>
-</div>
-</div>
-
 <div class="fig-frame">
 <svg class="fig" id="injury-svg" viewBox="0 0 760 324" role="img" aria-labelledby="inj-t">
 <title id="inj-t">拡張期・収縮期傷害電流のインタラクティブ電気回路とECG記録への反映</title>
@@ -1110,6 +1098,18 @@ svg.fig .ecg-trace-warn { stroke: var(--accent-secondary); stroke-width: 2.75; s
 <text class="t-warn" id="inj-total-txt" x="484" y="274" style="font-size:13px">記録上のST上昇：+4.2 mm</text>
 <text class="t-note" id="inj-split-txt" x="484" y="294">拡張期TQ低下 +2.8 mm ＋ 収縮期 +1.4 mm</text>
 </svg>
+</div>
+
+<div class="ctrl-panel">
+<div class="sim-grid">
+<div class="ctrl-row">
+<div class="ctrl-head"><label for="sl-isch">虚血重症度（細胞外K⁺上昇・静止膜電位浅化）</label><span class="ctrl-val" id="val-isch">80% (Vm = −62 mV)</span></div>
+<input id="sl-isch" type="range" min="0" max="100" step="5" value="80">
+</div>
+<div class="chk-list">
+<label class="chk-item"><input type="checkbox" id="chk-sys" checked><span>収縮期傷害電流（ATP感受性K⁺チャネル開口によるプラトー低下・短縮）を加算する</span></label>
+</div>
+</div>
 </div>
 </div>
 
